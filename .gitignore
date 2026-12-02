@@ -1,0 +1,6 @@
+node_modules/
+out/
+public/projects/
+*.log
+.DS_Store
+__pycache__/

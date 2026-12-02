@@ -1,0 +1,22 @@
+{
+  "name": "tiktok-animation-ndl161",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tự động dựng video TikTok hoạt hình 2.5D khớp với file voice (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.2.5",
+    "@remotion/cli": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}
