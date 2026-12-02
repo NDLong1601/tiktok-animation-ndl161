@@ -267,6 +267,13 @@ export const SCENES: Record<SceneName, { far: React.FC<P>; mid: React.FC<P>; fg:
 
 export const SceneDefs: React.FC = () => (
   <defs>
+    <filter id="dof" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+    <linearGradient id="warmTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#fff1c9" stopOpacity={0.35} />
+      <stop offset="0.5" stopColor="#fff1c9" stopOpacity={0} />
+    </linearGradient>
     <radialGradient id="vignetteGrad" cx="0.5" cy="0.45" r="0.75">
       <stop offset="0.55" stopColor="#000" stopOpacity={0} />
       <stop offset="1" stopColor="#000" stopOpacity={0.28} />

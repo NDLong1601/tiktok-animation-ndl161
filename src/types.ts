@@ -15,6 +15,10 @@ export type CharDef = {
   shirt: string;
   pants?: string;
   glasses?: boolean;
+  eyeColor?: string;
+  /** female mặc định váy, male mặc định quần */
+  bottom?: 'skirt' | 'pants';
+  shoes?: string;
 };
 
 export type Actor = {
@@ -51,6 +55,10 @@ export type Shot = {
   badge?: string;
   /** màu nền cho scene closeup / studio */
   tint?: string;
+  /** hiệu ứng âm thanh thêm tay: name = tên file trong public/sfx, at = giây tính từ đầu cảnh */
+  sfx?: { name: string; at?: number; volume?: number }[];
+  /** tắt SFX tự động của cảnh này */
+  noAutoSfx?: boolean;
   /** ghi chú cho người đọc, không render */
   note?: string;
 };
@@ -66,6 +74,10 @@ export type Spec = {
   captions?: { enabled?: boolean; maxWords?: number; y?: number; highlight?: string };
   music?: string;
   musicVolume?: number;
+  /** tự gắn SFX theo cảnh / hiệu ứng / biểu cảm (mặc định bật) */
+  autoSfx?: boolean;
+  /** nhân âm lượng toàn bộ SFX (mặc định 1) */
+  sfxVolume?: number;
 };
 
 export type Word = { w: string; s: number; e: number };

@@ -45,6 +45,7 @@ Quy tắc viết `shots.json` và danh sách bối cảnh / tư thế / biểu c
 | `src/Video.tsx` | Ghép cảnh, camera zoom/pan có parallax, nhãn chữ, badge, ảnh sản phẩm, phụ đề |
 | `src/characters/` | Nhân vật SVG có rig: tư thế tay, biểu cảm, chớp mắt, nhép miệng, da phát sáng / bóng dầu |
 | `src/scenes/` | Bối cảnh: street, bedroom, bathroom, classroom, studio, closeup |
+| `pipeline/make_sfx.py` | Tổng hợp 15 hiệu ứng âm thanh vào `public/sfx/` (tự gắn theo cảnh khi render) |
 | `src/fx/` | Hiệu ứng: bụi, lấp lánh, tia nắng, bong bóng, bọt, bụi bẩn bay ra, giọt nước, tim, x2, giỏ hàng, flash |
 | `projects/awsooyor-sua-rua-mat/` | Ví dụ hoàn chỉnh (33 giây, 20 cảnh) |
 

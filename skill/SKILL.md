@@ -49,6 +49,15 @@ Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python). Nh
 
 Cần bối cảnh, tư thế hay hiệu ứng mới thì thêm vào `src/scenes/Scenes.tsx`, `src/characters/Character.tsx`, `src/fx/Fx.tsx` theo đúng phong cách: khối phẳng low-poly hai tông màu, viền tối mảnh, ánh sáng ấm, hạt bụi.
 
+## Hiệu ứng âm thanh
+
+SFX tự gắn theo cảnh, không cần khai báo (tạo bằng `python3 pipeline/make_sfx.py` -> `public/sfx/`):
+whoosh khi chuyển cảnh, pop khi hiện nhãn, twinkle (sparkle), shimmer (sunrays, da phát sáng), bubble, squish (foam),
+swoosh_air (dirtAway), drip (droplets), boing (hearts), ding (sản phẩm hero, sunmoon), cash (badge), click (cart),
+slide_down (shy), slide_up (surprised), sad (sad, kèn "wah wah").
+Thêm tay: `"sfx": [{"name": "ding", "at": 0.3, "volume": 0.4}]` trong một shot. Tắt: `"noAutoSfx": true` cho shot, `"autoSfx": false` cho cả video, `"sfxVolume": 0.7` để giảm chung.
+Muốn âm thật hơn: đặt file .wav cùng tên vào `public/sfx/` để thay.
+
 ## Lưu ý
 
 - Voice dài 2 phút vẫn chạy được (nhận dạng chia đoạn 25 giây). Khoảng 60–80 cảnh.

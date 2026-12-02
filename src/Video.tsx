@@ -107,7 +107,7 @@ const ShotView: React.FC<{ shot: Shot; from: number; props: VideoProps; index: n
         <SceneDefs />
         <CharacterDefs />
         <g transform={`translate(${W / 2},${H / 2}) scale(${zoom}) translate(${-W / 2},${-H / 2})`}>
-          {layer(0.35, <S.far f={f} tint={shot.tint} />)}
+          {layer(0.35, <g filter={shot.scene === 'closeup' || shot.scene === 'studio' ? undefined : 'url(#dof)'}><S.far f={f} tint={shot.tint} /></g>)}
           {layer(0.7, <S.mid f={f} tint={shot.tint} />)}
           {layer(1, <ProductView spec={spec} project={project} shot={shot} f={f} />)}
           {layer(1, (shot.actors ?? []).map((a, i) => {
@@ -116,6 +116,8 @@ const ShotView: React.FC<{ shot: Shot; from: number; props: VideoProps; index: n
             return <Character key={a.id + i} def={def} actor={a} f={f} env={env} productColors={spec.productColors} />;
           }))}
           {layer(1.25, <S.fg f={f} tint={shot.tint} />)}
+          <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#warmTop)" />
+          <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#vignetteGrad)" opacity={shot.scene === 'closeup' ? 0 : 0.8} />
           <FxLayer fx={shot.fx ?? []} f={f} n={n} seed={index * 13} />
           {shot.label && <LabelView shot={shot} f={f} />}
           {shot.badge && <Badge text={shot.badge} f={f} />}
@@ -123,6 +125,51 @@ const ShotView: React.FC<{ shot: Shot; from: number; props: VideoProps; index: n
       </svg>
     </AbsoluteFill>
   );
+};
+
+// ---------- hiệu ứng âm thanh tự động ----------
+type Cue = { name: string; t: number; vol: number };
+const FX_SFX: Partial<Record<string, [string, number, number]>> = {
+  // fx: [file, độ trễ (giây), âm lượng]
+  sparkle: ['twinkle', 0.05, 0.35],
+  sunrays: ['shimmer', 0, 0.3],
+  bubbles: ['bubble', 0.1, 0.4],
+  foam: ['squish', 0.05, 0.55],
+  dirtAway: ['swoosh_air', 0.05, 0.45],
+  droplets: ['drip', 0.1, 0.45],
+  hearts: ['boing', 0.05, 0.3],
+  sunmoon: ['ding', 0.05, 0.35],
+  cart: ['click', 0.3, 0.6],
+  oilShine: ['twinkle', 0.1, 0.2],
+};
+const EXPR_SFX: Partial<Record<string, [string, number, number]>> = {
+  shy: ['slide_down', 0.1, 0.25],
+  surprised: ['slide_up', 0.05, 0.22],
+  sad: ['sad', 0.15, 0.18],
+};
+export const buildCues = (spec: Spec, shots: Shot[]): Cue[] => {
+  const cues: Cue[] = [];
+  const auto = spec.autoSfx !== false;
+  shots.forEach((s, i) => {
+    const add = (name: string, at: number, vol: number) => cues.push({ name, t: s.start + at, vol });
+    if (auto && !s.noAutoSfx) {
+      if (i > 0) add('whoosh', -0.12, 0.28);
+      const used = new Set<string>();
+      for (const fx of s.fx ?? []) {
+        const m = FX_SFX[fx];
+        if (m && !used.has(m[0])) { used.add(m[0]); add(m[0], m[1], m[2]); }
+      }
+      if (s.product?.mode === 'hero' && !used.has('ding')) add('ding', 0.02, 0.4);
+      if (s.badge) add('cash', 0.05, 0.45);
+      if (s.label) add('pop', 0.07, 0.4);
+      const ex = (s.actors ?? []).map((a) => EXPR_SFX[a.expr ?? ''] ).find(Boolean);
+      if (ex && !used.has(ex[0])) add(ex[0], ex[1], ex[2]);
+      if ((s.actors ?? []).some((a) => a.glow) && !used.has('twinkle') && !used.has('shimmer')) add('shimmer', 0.05, 0.25);
+    }
+    for (const x of s.sfx ?? []) add(x.name, x.at ?? 0, x.volume ?? 0.4);
+  });
+  const k = spec.sfxVolume ?? 1;
+  return cues.map((c) => ({ ...c, t: Math.max(0, c.t), vol: c.vol * k }));
 };
 
 // ---------- phụ đề kiểu TikTok, tô sáng từ đang đọc ----------
@@ -190,6 +237,11 @@ export const ProductVideo: React.FC<VideoProps> = (props) => {
       })}
       {spec.captions?.enabled !== false && <Captions tl={timeline} spec={spec} />}
       <Audio src={staticFile(`projects/${project}/${timeline.voice}`)} />
+      {buildCues(spec, shots).map((c, i) => (
+        <Sequence key={'sfx' + i} from={Math.round(c.t * fps)} layout="none">
+          <Audio src={staticFile(`sfx/${c.name}.wav`)} volume={c.vol} />
+        </Sequence>
+      ))}
       {spec.music && <Audio src={staticFile(`projects/${project}/${spec.music}`)} volume={spec.musicVolume ?? 0.12} loop />}
     </AbsoluteFill>
   );
