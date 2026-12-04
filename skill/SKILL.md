@@ -44,14 +44,14 @@ Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python). Nh
 ## Từ vựng có sẵn
 
 - `scene`: `street`, `bedroom`, `bathroom`, `classroom`, `studio`, `closeup`, `cafe` (dùng `tint` đổi màu nền cho `studio`/`closeup`)
-- `pose` (38 tư thế — khớp toàn thân 2.5D + IK cánh tay + bàn tay 21 khớp):
+- `pose` (48 tư thế — thích ứng riêng cho 3 bộ xương Nam / Nữ / Trẻ em + tay co giãn linh hoạt 2.5D):
   - **Cơ bản (12)**: `idle`, `wave`, `point`, `hold`, `give`, `shy`, `wash`, `thumbs`, `cheer`, `think`, `sad`, `present`
-  - **Vận động & Cầm nắm mới (26)**: `walk`, `run`, `jump`, `bow`, `confident`, `crossed`, `pickup`, `inspectItem`, `squeeze`, `openJar`, `dropper`, `spray`, `holdBox`, `drink`, `apply`, `pat`, `checkFace`, `ok`, `peace`, `heart`, `count`, `stop`, `shrug`, `clap`, `pointDown`, `phone`
-- `handL` / `handR` (26 dáng bàn tay 5 ngón & cầm nắm 3 lớp):
-  `relaxed`, `open`, `splay`, `fist`, `point`, `thumbsUp`, `peace`, `ok`, `heartFinger`, `pinch`, `holdTube`, `squeezeTube`, `holdSpray`, `holdJar`, `pinchDropper`, `holdBox`, `holdCup`, `phoneHold`, `cupPalm`, `presentPalm`, `touchFace`, `chinRest`, `countOne`, `countTwo`, `countThree`, `waveSpread`
+  - **Cầm nắm, Lên môi/mặt/tóc & Vận động (36)**: `walk`, `run`, `jump`, `bow`, `confident`, `crossed`, `pickup`, `inspectItem`, `squeeze`, `openJar`, `dropper`, `spray`, `holdBox`, `drink`, `apply`, `pat`, `checkFace`, `applyLip`, `washHair`, `scratchHead`, `smellProduct`, `takePill`, `mirrorCheck`, `readBook`, `tired`, `celebrate`, `whisper`, `ok`, `peace`, `heart`, `count`, `stop`, `shrug`, `clap`, `pointDown`, `phone`
+- `handL` / `handR` (30 dáng bàn tay 21 khớp & cầm nắm 3 lớp):
+  `relaxed`, `open`, `splay`, `fist`, `point`, `thumbsUp`, `peace`, `ok`, `heartFinger`, `pinch`, `holdTube`, `squeezeTube`, `holdSpray`, `holdJar`, `pinchDropper`, `holdBox`, `holdCup`, `phoneHold`, `holdLipstick`, `holdMirror`, `holdBook`, `pinchPill`, `cupPalm`, `presentPalm`, `touchFace`, `chinRest`, `countOne`, `countTwo`, `countThree`, `waveSpread`
 - `expr`: `neutral`, `happy`, `sad`, `shy`, `surprised`, `smug`, `love`, `worried`
 - `fx`: `dust`, `sparkle`, `sunrays`, `bubbles`, `foam`, `dirtAway`, `droplets`, `hearts`, `sunmoon`, `cart`, `flash`, `oilShine`
-- Nhân vật: `gender` female/male, `hair` long/bob/bun/short/spiky, `skin`, `hairColor`, `shirt`, `pants`, `bottom` (skirt/pants), `shoes`, `eyeColor`, `glasses`
+- Nhân vật: `gender` female/male, `bodyType` female/male/child (bộ khung xương Nam / Nữ / Trẻ em), `hair` long/bob/bun/short/spiky, `skin`, `hairColor`, `shirt`, `pants`, `bottom` (skirt/pants), `shoes`, `eyeColor`, `glasses`
 
 Cần bối cảnh, tư thế hay hiệu ứng mới thì thêm vào `src/scenes/Scenes.tsx`, `src/characters/PoseLibrary.ts`, `src/characters/HandRig.tsx`, `src/characters/Character.tsx`, `src/fx/Fx.tsx` theo đúng phong cách: khối phẳng cel-shading hai tông màu, viền tối mảnh, ánh sáng ấm, hạt bụi.
 

@@ -47,7 +47,7 @@ export const RemotionRoot: React.FC = () => (
       id="ActionLibraryShowcase"
       component={ActionLibraryShowcase}
       width={1920}
-      height={1700}
+      height={1760}
       fps={FPS}
       durationInFrames={150}
     />
@@ -55,7 +55,7 @@ export const RemotionRoot: React.FC = () => (
       id="ClassicPosesShowcase"
       component={ClassicPosesShowcase}
       width={1920}
-      height={1000}
+      height={1200}
       fps={FPS}
       durationInFrames={120}
     />

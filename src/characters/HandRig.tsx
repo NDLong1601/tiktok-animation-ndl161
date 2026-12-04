@@ -2,11 +2,16 @@ import React from 'react';
 import type { HandPreset } from '../types';
 import { shade } from '../util';
 import {
+  CapsulePillProp,
   CosmeticJar,
   DrinkCup,
   DropperPipette,
+  HandMirrorProp,
   InvertedProductTube,
+  LipstickProp,
+  OpenBookProp,
   PhoneProp,
+  PillBottleProp,
   ProductBox,
   ProductTube,
   SerumBottle,
@@ -15,18 +20,12 @@ import {
 import type { FingerJoints, GraspMode, HandPose, HandProp, ThumbJoints } from './rigTypes';
 
 const OUT = '#3a2a2e';
-const FSW = 2.55; // nét viền đốt ngón tay
-const PSW = 3.3; // nét viền bàn tay
+const FSW = 2.55;
+const PSW = 3.3;
 const RAD = Math.PI / 180;
 
 type FingerName = 'index' | 'middle' | 'ring' | 'pinky';
 
-/**
- * Thông số giải phẫu bàn tay người thật (tỉ lệ Littler ~ 46% : 31% : 23%):
- * - Cung ngang xương bàn tay (Transverse Metacarpal Arch): ngón giữa nhô cao nhất (y=25.4),
- *   hạ dần về ngón trỏ (23.6), áp út (24.0) và ngón út (21.0).
- * - cx, cy: điểm xuất phát từ hàng xương cổ tay xa (Distal Carpal Row).
- */
 const FINGER_SPECS: Record<
   FingerName,
   {
@@ -44,13 +43,10 @@ const FINGER_SPECS: Record<
   pinky: { cx: -4.6, cy: 4.5, bx: -10.4, by: 21.0, len: [10.4, 7.2, 5.4], rad: [3.6, 3.2, 2.8] },
 };
 
-/**
- * Ngón cái giải phẫu: Khớp yên cổ-bàn (1st CMC) -> Xương bàn I -> Khớp MCP -> Đốt gần -> Khớp IP -> Đốt xa.
- */
 const THUMB_SPEC = {
   cmcX: 8.6,
   cmcY: 5.2,
-  len: [11.2, 9.6, 7.6] as [number, number, number], // [Metacarpal I, Proximal, Distal]
+  len: [11.2, 9.6, 7.6] as [number, number, number],
   rad: [5.0, 4.3, 3.7] as [number, number, number],
 };
 
@@ -76,15 +72,13 @@ const tj = (
   ...(layerOverride ? { layerOverride } : {}),
 });
 
-// Tư thế cuộn nắm giải phẫu thực (MCP ~82°, PIP ~98°, DIP ~64° -> đốt giữa gập gọn vào lòng bàn tay)
 const FIST_INDEX = fj(0, 82, 98, 64);
 const FIST_MIDDLE = fj(0, 84, 100, 66);
 const FIST_RING = fj(0, 85, 100, 66);
 const FIST_PINKY = fj(0, 84, 98, 64);
 
-// ---------------- 26 Dáng Bàn Tay 5 Ngón & Cầm Nắm Vật Phẩm ----------------
+// ---------------- 30 Dáng Bàn Tay 5 Ngón & Cầm Nắm Vật Phẩm ----------------
 export const HAND_PRESETS: Record<HandPreset, HandPose> = {
-  // 1. Nhóm cơ bản (5) — tuân thủ chuỗi gập tự nhiên (natural resting cascade: trỏ ít gập -> út gập nhiều nhất)
   relaxed: {
     palmSide: 'palm',
     archCup: 0.2,
@@ -128,7 +122,6 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
     pinky: FIST_PINKY,
   },
 
-  // 2. Nhóm cử chỉ ngón tay (9)
   point: {
     palmSide: 'palm',
     thumb: tj(22, 40, 52, 30, 'front'),
@@ -149,25 +142,23 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
   peace: {
     palmSide: 'palm',
     thumb: tj(18, 46, 56, 32, 'front'),
-    index: fj(-13, 0, 2, 0),
-    middle: fj(11, 0, 2, 0),
+    index: fj(-14, 0, 2, 0),
+    middle: fj(12, 0, 2, 0),
     ring: FIST_RING,
     pinky: FIST_PINKY,
   },
   ok: {
     palmSide: 'palm',
-    // Ngón cái chếch ra ngoài, ngón trỏ cong vòng xuống chạm đầu ngón cái -> lộ rõ lỗ tròn chữ O phía trên lòng bàn tay
-    thumb: tj(45, 0, 15, 30, 'front'),
-    index: fj(0, 6, -68, -88, true),
+    thumb: tj(42, 6, 10, 14, 'front'),
+    index: fj(-12, -14, -56, -78, true),
     middle: fj(6, 2, 6, 4),
-    ring: fj(17, 4, 8, 5),
-    pinky: fj(28, 6, 10, 6),
+    ring: fj(18, 4, 8, 5),
+    pinky: fj(30, 6, 10, 6),
   },
   heartFinger: {
     palmSide: 'palm',
-    // Hàn Quốc finger heart: ngón cái bắt chéo lên trước đốt xa ngón trỏ tạo chữ V trái tim hướng lên rõ nét
-    thumb: tj(30, 0, 29, 39, 'front'),
-    index: fj(-25, 54, -12, 0),
+    thumb: tj(4, 18, -28, -32, 'front'),
+    index: fj(34, 52, -14, 0),
     middle: FIST_MIDDLE,
     ring: FIST_RING,
     pinky: FIST_PINKY,
@@ -192,8 +183,8 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
   countTwo: {
     palmSide: 'palm',
     thumb: tj(18, 46, 56, 32, 'front'),
-    index: fj(-13, 0, 2, 0),
-    middle: fj(11, 0, 2, 0),
+    index: fj(-14, 0, 2, 0),
+    middle: fj(12, 0, 2, 0),
     ring: FIST_RING,
     pinky: FIST_PINKY,
   },
@@ -206,7 +197,7 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
     pinky: FIST_PINKY,
   },
 
-  // 3. Nhóm cầm nắm vật phẩm & thao tác thực tế (12)
+  // Nhóm cầm nắm vật phẩm & thao tác thực tế (16)
   holdTube: {
     palmSide: 'palm',
     grasp: 'cylindrical',
@@ -233,7 +224,7 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
     palmSide: 'palm',
     grasp: 'triggerSpray',
     prop: 'spray',
-    squeeze: 0.72,
+    squeeze: 0.78,
     thumb: tj(30, 28, 30, 20, 'front'),
     index: fj(-18, 26, 42, 28),
     middle: fj(0, 64, 74, 52),
@@ -296,6 +287,52 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
     ring: fj(4, 58, 68, 48),
     pinky: fj(12, 68, 76, 54),
   },
+  holdLipstick: {
+    palmSide: 'side',
+    thumbUp: true,
+    grasp: 'lipstickHold',
+    prop: 'lipstick',
+    squeeze: 0.3,
+    thumb: tj(34, 28, 22, 12, 'front'),
+    index: fj(-10, 34, 40, 24, true),
+    middle: fj(4, 48, 56, 36, true),
+    ring: fj(12, 68, 76, 52, true),
+    pinky: fj(18, 74, 80, 54, true),
+  },
+  holdMirror: {
+    palmSide: 'palm',
+    grasp: 'mirrorHold',
+    prop: 'mirror',
+    squeeze: 0.3,
+    thumb: tj(32, 26, 28, 18, 'front'),
+    index: fj(-6, 62, 72, 48),
+    middle: fj(0, 64, 74, 50),
+    ring: fj(5, 66, 76, 52),
+    pinky: fj(10, 68, 76, 52),
+  },
+  holdBook: {
+    palmSide: 'palm',
+    grasp: 'bookHold',
+    prop: 'book',
+    squeeze: 0.25,
+    thumb: tj(38, 22, 24, 14, 'front'),
+    index: fj(-8, 52, 62, 42),
+    middle: fj(0, 54, 64, 44),
+    ring: fj(6, 56, 66, 44),
+    pinky: fj(12, 58, 66, 44),
+  },
+  pinchPill: {
+    palmSide: 'side',
+    thumbUp: true,
+    grasp: 'pillPinch',
+    prop: 'pill',
+    squeeze: 0.35,
+    thumb: tj(36, 28, 24, 12, 'front'),
+    index: fj(-10, 34, 40, 24, true),
+    middle: fj(6, 20, 24, 16, true),
+    ring: fj(14, 30, 34, 22, true),
+    pinky: fj(22, 40, 44, 28, true),
+  },
   cupPalm: {
     palmSide: 'side',
     thumbUp: true,
@@ -346,11 +383,10 @@ export const resolveHandPreset = (preset: HandPreset): HandPose => {
   };
 };
 
-// ---------------- Kiểu dữ liệu bộ xương 21 khớp bàn tay ----------------
 export type Pt = { x: number; y: number };
 
 export type ComputedChain = {
-  pts: [Pt, Pt, Pt, Pt]; // [knuckle/cmc, j1, j2, tip]
+  pts: [Pt, Pt, Pt, Pt];
   rad: [number, number, number];
   layer: 'back' | 'front';
   curled: boolean;
@@ -360,7 +396,6 @@ export type ComputedChain = {
 
 export type HandSkeletonPts = {
   wrist: Pt;
-  /** Góc bù tại khớp cổ tay để giữ vật cầm đứng tự nhiên theo trọng lực */
   alignDeg: number;
   isGrasp: boolean;
   palmPath: string;
@@ -376,13 +411,11 @@ const dir = (deg: number): Pt => ({
   y: Math.cos(deg * RAD),
 });
 
-// ---------------- 1. Giải phẫu bàn tay cử chỉ / mở / nắm (Non-prop) ----------------
 const solveThumbGesture = (t: ThumbJoints, ts: number, palmSide: HandPose['palmSide']): ComputedChain => {
   const p0: Pt = { x: ts * THUMB_SPEC.cmcX, y: THUMB_SPEC.cmcY };
   const [l0, l1, l2] = THUMB_SPEC.len;
 
   if (palmSide === 'side') {
-    // Góc nhìn nghiêng (thumbsUp, pinch, cupPalm)
     const a0 = -ts * t.spread;
     const a1 = a0 + ts * t.cmc;
     const a2 = a1 + ts * (t.mcp + t.ip * 0.75);
@@ -402,7 +435,6 @@ const solveThumbGesture = (t: ThumbJoints, ts: number, palmSide: HandPose['palmS
     };
   }
 
-  // Góc nhìn lòng/mu bàn tay: khớp yên CMC cho phép vừa dạng ra ngoài vừa đối chiếu quặt ngang lòng bàn tay
   const a0 = -ts * t.spread + ts * t.cmc * 0.55;
   const a1 = a0 + ts * (t.cmc * 0.65 + t.mcp * 0.85);
   const a2 = a1 + ts * (t.mcp * 0.35 + t.ip * 0.9);
@@ -444,9 +476,7 @@ const solveFingerGesture = (
   };
   const [l0, l1, l2] = spec.len;
 
-  // Chế độ phẳng trong mặt phẳng nhìn (ok, heartFinger, pinch, cupPalm)
   if (f.planar) {
-    // Với palmSide === 'side' (cupPalm, pinch): các đốt uốn về phía ngón cái (+ts)
     const bendSign = palmSide === 'side' ? -ts : ts;
     const baseAng = palmSide === 'side' ? f.spread * ts : ts * f.spread;
     const a0 = baseAng + bendSign * f.mcp;
@@ -468,7 +498,6 @@ const solveFingerGesture = (
     };
   }
 
-  // Trường hợp thumbsUp (palmSide === 'side' và các ngón nắm ngang)
   if (palmSide === 'side') {
     const rowY = name === 'index' ? 11.5 : name === 'middle' ? 17.5 : name === 'ring' ? 23.2 : 28.4;
     const base: Pt = { x: -ts * 9.5, y: rowY };
@@ -485,9 +514,6 @@ const solveFingerGesture = (
     };
   }
 
-  // Phép chiếu lượng giác 3D chuẩn cho lòng/mu bàn tay:
-  // Khi nắm tay (MCP ~82°, PIP ~98° => tổng ~180°), đốt giữa gập ngược về lòng bàn tay (-y) tạo nắm đấm giải phẫu thật!
-  // Đồng thời dây chằng bên khớp MCP căng khi gập (collateral ligament), tự khép góc spread về 0 khi nắm đấm.
   const flexRatio = Math.min(1, Math.max(0, (f.mcp - 25) / 60));
   const effectiveSpread = f.spread * (1 - flexRatio * 0.85);
   const d = dir(ts * effectiveSpread);
@@ -516,74 +542,77 @@ const solveFingerGesture = (
   };
 };
 
-// ---------------- 2. Giải phẫu bàn tay cầm nắm vật phẩm 3 lớp (Prehensile Grasp Solver) ----------------
+// ---------------- Giải phẫu cầm nắm vật phẩm 3 lớp chuẩn thực tế ----------------
 const solveGraspSkeleton = (
   hand: HandPose,
   side: 1 | -1,
   forearmWorldDeg: number,
 ): HandSkeletonPts => {
-  const s = side; // +1 = tay phải màn hình, -1 = tay trái màn hình
+  const s = side;
   const sq = hand.squeeze ?? 0.3;
   const grasp: GraspMode = hand.grasp ?? 'cylindrical';
   const alignDeg = -forearmWorldDeg + (hand.propTilt ?? 0);
 
-  // Từng kiểu cầm nắm định nghĩa tâm vật phẩm (px, py), bán kính thân R và độ quấn ngang của 4 ngón + ngón cái
-  if (grasp === 'dropperPinch') {
-    // Nhúm chính xác 3 ngón (Napier Dynamic Tripod Pinch) vào bầu cao su ống nhỏ serum
-    const px = -s * 23;
-    const py = -8;
-    const pinchIn = sq * 2.2;
+  // Nhóm Nhúm Chính Xác Từ Bên Hông (Dropper Pipette, Lipstick, Viên Uống):
+  // Bàn tay nằm gọn sang một bên, chỉ đầu ngón cái & ngón trỏ kẹp đúng thân/bầu cao su -> vật phẩm lộ 100% rõ ràng!
+  if (grasp === 'dropperPinch' || grasp === 'lipstickHold' || grasp === 'pillPinch') {
+    const px = -s * (grasp === 'dropperPinch' ? 28 : 22);
+    const py = grasp === 'dropperPinch' ? -6 : -4;
+    const pinchR = grasp === 'pillPinch' ? 4.5 : grasp === 'lipstickHold' ? 7.5 : 8.2 * (1 - sq * 0.22);
 
+    // Ngón cái vươn ngang từ cổ tay sang kẹp bờ gần của bầu cao su / thân son / viên thuốc
     const thumbChain: ComputedChain = {
       pts: [
-        { x: -s * 4, y: 3 },
-        { x: -s * 10, y: -2 },
-        { x: px + s * (12 - pinchIn * 0.5), y: py - 4 },
-        { x: px + s * (7.2 - pinchIn), y: py - 6 },
+        { x: -s * 3, y: 4 },
+        { x: -s * 10, y: 2 },
+        { x: px + s * (pinchR + 6), y: py + 1 },
+        { x: px + s * (pinchR + 0.5), y: py - 1 },
       ],
-      rad: [4.8, 4.1, 3.5],
+      rad: [4.7, 4.0, 3.4],
       layer: 'front',
       curled: false,
       showNail: true,
       creaseAt: [true, true],
     };
 
+    // Ngón trỏ vươn vòng qua phía trên kẹp đối diện bên kia bầu cao su (KHÔNG che ống thuỷ tinh phía dưới!)
     const indexChain: ComputedChain = {
       pts: [
-        { x: -s * 8, y: -15 },
-        { x: px + s * 2, y: py - 21 },
-        { x: px - s * (9.5 - pinchIn * 0.5), y: py - 14 },
-        { x: px - s * (7.2 - pinchIn), y: py - 6 },
+        { x: -s * 6, y: -12 },
+        { x: px + s * 4, y: py - 19 },
+        { x: px - s * (pinchR + 4.5), y: py - 11 },
+        { x: px - s * (pinchR + 0.5), y: py - 2 },
       ],
-      rad: [4.1, 3.7, 3.2],
+      rad: [4.1, 3.6, 3.1],
       layer: 'front',
       curled: false,
       showNail: true,
       creaseAt: [true, true],
     };
 
+    // 3 ngón giữa, áp út, út gập gọn gàng vào lòng bàn tay ở phía cổ tay (tách hoàn toàn khỏi ống thuỷ tinh!)
     const middleChain: ComputedChain = {
       pts: [
-        { x: -s * 7, y: -10 },
-        { x: -s * 15, y: -12 },
-        { x: px - s * 10, y: py + 5 },
-        { x: px - s * 7.5, y: py + 9 },
+        { x: -s * 6, y: -6 },
+        { x: -s * 14, y: -4 },
+        { x: -s * 14, y: 4 },
+        { x: -s * 8, y: 6 },
       ],
-      rad: [4.2, 3.8, 3.2],
-      layer: 'front',
+      rad: [4.1, 3.6, 3.1],
+      layer: 'back',
       curled: true,
-      showNail: true,
+      showNail: false,
       creaseAt: [true, true],
     };
 
     const ringChain: ComputedChain = {
       pts: [
-        { x: -s * 6, y: -3 },
-        { x: -s * 14, y: -1 },
-        { x: -s * 16, y: 7 },
-        { x: -s * 11, y: 11 },
+        { x: -s * 5, y: 0 },
+        { x: -s * 12, y: 3 },
+        { x: -s * 12, y: 10 },
+        { x: -s * 7, y: 12 },
       ],
-      rad: [4.0, 3.5, 3.0],
+      rad: [3.9, 3.4, 2.9],
       layer: 'back',
       curled: true,
       showNail: false,
@@ -592,20 +621,20 @@ const solveGraspSkeleton = (
 
     const pinkyChain: ComputedChain = {
       pts: [
-        { x: -s * 5, y: 4 },
-        { x: -s * 12, y: 7 },
-        { x: -s * 13, y: 14 },
-        { x: -s * 9, y: 17 },
+        { x: -s * 4, y: 6 },
+        { x: -s * 10, y: 9 },
+        { x: -s * 10, y: 15 },
+        { x: -s * 6, y: 17 },
       ],
-      rad: [3.5, 3.1, 2.7],
+      rad: [3.4, 3.0, 2.6],
       layer: 'back',
       curled: true,
       showNail: false,
       creaseAt: [true, true],
     };
 
-    const palmPath = `M${s * 6},-6 C${s * 2},-15 ${-s * 6},-18 ${-s * 11},-15 L${-s * 9},12 C${-s * 4},14 ${s * 4},9 ${s * 6},-6 Z`;
-    const palmShadePath = `M${-s * 10},-8 L${-s * 5},-8 L${-s * 5},11 L${-s * 9},11 Z`;
+    const palmPath = `M${s * 6},-5 C${s * 2},-14 ${-s * 5},-16 ${-s * 10},-13 L${-s * 8},12 C${-s * 3},14 ${s * 4},9 ${s * 6},-5 Z`;
+    const palmShadePath = `M${-s * 9},-7 L${-s * 4},-7 L${-s * 4},11 L${-s * 8},11 Z`;
 
     return {
       wrist: { x: 0, y: 0 },
@@ -622,42 +651,38 @@ const solveGraspSkeleton = (
         pinky: [{ x: 0, y: 0 }, pinkyChain.pts[0]],
       },
       knuckleArch: [indexChain.pts[0], middleChain.pts[0], ringChain.pts[0], pinkyChain.pts[0]],
-      chains: {
-        thumb: thumbChain,
-        index: indexChain,
-        middle: middleChain,
-        ring: ringChain,
-        pinky: pinkyChain,
-      },
+      chains: { thumb: thumbChain, index: indexChain, middle: middleChain, ring: ringChain, pinky: pinkyChain },
     };
   }
 
-  // Các kiểu cầm nắm hình trụ / hộp / điện thoại / chai xịt:
-  // Bàn tay đỡ phía sau vật phẩm, 4 ngón quấn NGANG qua mặt trước từ cạnh xa, ngón cái đối chiếu từ cạnh gần!
+  // Các kiểu cầm trụ / hộp / cốc / điện thoại / gương / sách
   const cfg = (() => {
     switch (grasp) {
       case 'squeeze':
-        return { px: -s * 13, py: -8, R: 20.5 - sq * 3.8, wrapDepth: 0.78 + sq * 0.16, yTop: -16, yStep: 9.2 };
+        return { px: -s * 14, py: -8, R: 20.5 - sq * 3.8, wrapDepth: 0.78 + sq * 0.16, yTop: -16, yStep: 9.2 };
       case 'triggerSpray':
-        return { px: -s * 13, py: -4, R: 18.5, wrapDepth: 0.66, yTop: -6, yStep: 9.5 };
+        return { px: -s * 14, py: -4, R: 19.5, wrapDepth: 0.66, yTop: -5, yStep: 9.5 };
       case 'jarHold':
-        return { px: -s * 15, py: -6, R: 24.5, wrapDepth: 0.48, yTop: -10, yStep: 7.8 };
+        return { px: -s * 16, py: -6, R: 25.5, wrapDepth: 0.48, yTop: -10, yStep: 7.8 };
       case 'boxHold':
-        return { px: -s * 16, py: -8, R: 25.5, wrapDepth: 0.38, yTop: -16, yStep: 9.5 };
+        return { px: -s * 22, py: -10, R: 33.0, wrapDepth: 0.34, yTop: -16, yStep: 9.5 };
       case 'cupHold':
-        return { px: -s * 13, py: -6, R: 19.0, wrapDepth: 0.62, yTop: -13, yStep: 9.0 };
+        return { px: -s * 14, py: -6, R: 20.0, wrapDepth: 0.62, yTop: -13, yStep: 9.0 };
       case 'phoneCradle':
-        return { px: -s * 14, py: -8, R: 22.5, wrapDepth: 0.42, yTop: -18, yStep: 10.0 };
+        return { px: -s * 16, py: -8, R: 25.5, wrapDepth: 0.40, yTop: -18, yStep: 10.2 };
+      case 'mirrorHold':
+        return { px: -s * 10, py: -2, R: 7.5, wrapDepth: 0.95, yTop: -8, yStep: 7.4 };
+      case 'bookHold':
+        return { px: -s * 28, py: -8, R: 46.0, wrapDepth: 0.24, yTop: -8, yStep: 8.2 };
       case 'cylindrical':
       default:
-        return { px: -s * 13, py: -8, R: 20.5, wrapDepth: 0.54, yTop: -16, yStep: 9.2 };
+        return { px: -s * 14, py: -8, R: 21.0, wrapDepth: 0.54, yTop: -16, yStep: 9.2 };
     }
   })();
 
   const { px, py, R, wrapDepth, yTop, yStep } = cfg;
-  // Khớp MCP và gốc ngón cái nằm sát mép vật phẩm (chỉ nhô ra nửa bề dày ngón) để ngón tay trông như ôm quanh thân, không thò hẳn ra ngoài
-  const farEdgeX = px - s * (R - 1.5); // Cạnh ngoài nơi 4 khớp MCP vòng từ sau ra trước
-  const nearEdgeX = px + s * (R - 1.5); // Cạnh gần nơi ngón cái vòng sang đối chiếu
+  const farEdgeX = px - s * (R + 1.5);
+  const nearEdgeX = px + s * (R + 1.5);
 
   const buildWrappedFinger = (
     idx: number,
@@ -685,15 +710,14 @@ const solveGraspSkeleton = (
   const ringChain = buildWrappedFinger(2, FINGER_SPECS.ring.rad, 0.98);
   let pinkyChain = buildWrappedFinger(3, FINGER_SPECS.pinky.rad, 0.86);
 
-  // Đặc biệt cho chai xịt (triggerSpray): ngón trỏ vươn lên đặt đúng trên đầu vòi nhấn xuống!
   if (grasp === 'triggerSpray') {
-    const pressY = sq * 4.5;
+    const pressY = sq * 5;
     indexChain = {
       pts: [
         { x: nearEdgeX - s * 4, y: py - 20 },
-        { x: px + s * 10, y: py - 38 + pressY * 0.5 },
-        { x: px + s * 3, y: py - 47 + pressY },
-        { x: px - s * 4, y: py - 46 + pressY },
+        { x: px + s * 10, y: py - 39 + pressY * 0.5 },
+        { x: px + s * 3, y: py - 49 + pressY },
+        { x: px - s * 4, y: py - 48 + pressY },
       ],
       rad: FINGER_SPECS.index.rad,
       layer: 'front',
@@ -704,14 +728,13 @@ const solveGraspSkeleton = (
     middleChain = buildWrappedFinger(0.4, FINGER_SPECS.middle.rad, 1.02);
   }
 
-  // Đặc biệt cho điện thoại (phoneCradle): ngón út đỡ cạnh đáy máy ("pinky shelf" thực tế!)
   if (grasp === 'phoneCradle') {
     pinkyChain = {
       pts: [
-        { x: farEdgeX + s * 2, y: py + 32 },
-        { x: farEdgeX + s * 10, y: py + 40 },
-        { x: px - s * 4, y: py + 41 },
-        { x: px + s * 3, y: py + 39 },
+        { x: farEdgeX + s * 2, y: py + 36 },
+        { x: farEdgeX + s * 10, y: py + 45 },
+        { x: px - s * 4, y: py + 46 },
+        { x: px + s * 4, y: py + 44 },
       ],
       rad: FINGER_SPECS.pinky.rad,
       layer: 'front',
@@ -721,9 +744,8 @@ const solveGraspSkeleton = (
     };
   }
 
-  // Ngón cái vòng từ bờ gần (nearEdgeX) sang ôm lấy cạnh trước vật phẩm (đối chiếu 90° chuẩn giải phẫu!)
-  const thumbSpan = grasp === 'squeeze' ? R * (0.95 + sq * 0.25) : grasp === 'phoneCradle' ? R * 0.58 : R * 0.78;
-  const thumbY = grasp === 'phoneCradle' ? py + 4 : py - 9;
+  const thumbSpan = grasp === 'squeeze' ? R * (0.95 + sq * 0.25) : grasp === 'phoneCradle' ? R * 0.52 : grasp === 'bookHold' ? R * 0.35 : R * 0.72;
+  const thumbY = grasp === 'phoneCradle' ? py + 4 : grasp === 'bookHold' ? py + 12 : py - 9;
   const thumbChain: ComputedChain = {
     pts: [
       { x: s * 5, y: 1 },
@@ -738,9 +760,9 @@ const solveGraspSkeleton = (
     creaseAt: [true, true],
   };
 
-  // Đệm lòng bàn tay & mô cái phía sau vật phẩm (nối mượt từ cổ tay (0,0) ôm qua lưng vật phẩm tới farEdgeX)
-  const palmPath = `M${s * 8},4 C${s * 11},-8 ${nearEdgeX + s * 2},${py - 18} ${px},${py - 20} C${farEdgeX},${py - 18} ${farEdgeX - s * 2},${py + 18} ${px},${py + 22} C${-s * 4},${py + 22} ${-s * 6},10 ${-s * 7},4 Z`;
-  const palmShadePath = `M${-s * 6},4 C${-s * 3},${py + 16} ${px},${py + 19} ${farEdgeX + s * 4},${py + 14} L${farEdgeX + s * 4},${py - 8} C${px},${py + 2} ${-s * 3},2 ${-s * 6},4 Z`;
+  const palmClampX = Math.max(-28, Math.min(28, farEdgeX));
+  const palmPath = `M${s * 8},4 C${s * 11},-8 ${nearEdgeX},${py - 18} ${px},${py - 20} C${palmClampX},${py - 18} ${palmClampX},${py + 18} ${px},${py + 22} C${-s * 4},${py + 22} ${-s * 6},10 ${-s * 7},4 Z`;
+  const palmShadePath = `M${-s * 6},4 C${-s * 3},${py + 16} ${px},${py + 19} ${palmClampX + s * 4},${py + 14} L${palmClampX + s * 4},${py - 8} C${px},${py + 2} ${-s * 3},2 ${-s * 6},4 Z`;
 
   return {
     wrist: { x: 0, y: 0 },
@@ -757,17 +779,10 @@ const solveGraspSkeleton = (
       pinky: [{ x: 0, y: 0 }, pinkyChain.pts[0]],
     },
     knuckleArch: [indexChain.pts[0], middleChain.pts[0], ringChain.pts[0], pinkyChain.pts[0]],
-    chains: {
-      thumb: thumbChain,
-      index: indexChain,
-      middle: middleChain,
-      ring: ringChain,
-      pinky: pinkyChain,
-    },
+    chains: { thumb: thumbChain, index: indexChain, middle: middleChain, ring: ringChain, pinky: pinkyChain },
   };
 };
 
-// ---------------- Hàm Tổng Hợp Khung Xương Bàn Tay ----------------
 export const computeHandSkeleton = (
   hand: HandPose,
   side: 1 | -1,
@@ -796,7 +811,6 @@ export const computeHandSkeleton = (
   const pinky = solveFingerGesture('pinky', hand.pinky, ts, hand.palmSide, cup);
 
   const isSide = hand.palmSide === 'side';
-  // Hình dáng bàn tay giải phẫu: cổ tay thon -> mô cái (thenar) đầy đặn -> cung khớp bàn-ngón (MCP arch) cong tự nhiên
   const palmPath = isSide
     ? `M${ts * -8.5},-2 C${ts * -13.5},4 ${ts * -13.5},23 ${ts * -8.5},28 L${ts * 9.5},25 C${ts * 14.5},18 ${ts * 13.5},4 ${ts * 8.5},-2 Z`
     : `M${ts * -9.5},-2 C${ts * -14.2},4 ${ts * -15.5},14 ${ts * (-13.5 + cup * 1.8)},21.8 C${ts * -6},26.8 ${ts * 5},27.6 ${ts * 13.4},24.2 C${ts * 16.5},17.5 ${ts * 16.2},7.5 ${ts * 9.8},-2 Z`;
@@ -823,7 +837,6 @@ export const computeHandSkeleton = (
   };
 };
 
-// ---------------- Vẽ Đốt Ngón Tay 2-Pass + Móng Tay + Nếp Khớp ----------------
 const FingerRender: React.FC<{
   chain: ComputedChain;
   skin: string;
@@ -839,14 +852,12 @@ const FingerRender: React.FC<{
     [pts[2], pts[3], rad[2]],
   ];
 
-  // Hướng đốt cuối để xoay móng tay tự nhiên theo trục đốt xa
   const dx = pts[3].x - pts[2].x;
   const dy = pts[3].y - pts[2].y;
   const tipDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
 
   return (
     <g>
-      {/* Bóng tiếp xúc nhỏ lên bề mặt vật phẩm khi ngón tay siết ôm */}
       {contactShadow && (
         <ellipse
           cx={pts[3].x}
@@ -857,24 +868,20 @@ const FingerRender: React.FC<{
           opacity={0.18}
         />
       )}
-      {/* Pass 1: Viền ngoài liền khối qua cả 3 đốt */}
       <g stroke={OUT} strokeLinecap="round" fill={OUT}>
         {segs.map(([a, b, r], i) => (
           <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={r * 2 + FSW * 2} />
         ))}
       </g>
-      {/* Pass 2: Lớp da liền mạch che sạch đường nối giữa các đốt */}
       <g stroke={skin} strokeLinecap="round" fill={skin}>
         {segs.map(([a, b, r], i) => (
           <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={r * 2} />
         ))}
       </g>
-      {/* Đổ bóng khối cel-shading dọc đốt ngón */}
       <g stroke={skinD} strokeLinecap="round" opacity={curled ? 0.48 : 0.26}>
         <line x1={pts[1].x} y1={pts[1].y} x2={pts[2].x} y2={pts[2].y} strokeWidth={rad[1] * 1.05} />
         <line x1={pts[2].x} y1={pts[2].y} x2={pts[3].x} y2={pts[3].y} strokeWidth={rad[2] * 1.1} />
       </g>
-      {/* Nếp gấp khớp PIP & DIP */}
       {creaseAt[0] && (
         <circle
           cx={pts[1].x}
@@ -899,7 +906,6 @@ const FingerRender: React.FC<{
           opacity={0.55}
         />
       )}
-      {/* Móng tay nhỏ định hướng rõ chiều đầu ngón tay */}
       {showNail && (
         <ellipse
           cx={pts[3].x}
@@ -917,29 +923,33 @@ const FingerRender: React.FC<{
   );
 };
 
-// ---------------- Vẽ Đạo Cụ Đặt Trong Lòng Bàn Tay ----------------
 const HeldPropView: React.FC<{
   prop: HandProp;
   anchor: Pt;
   squeeze?: number;
+  propScale?: number;
   side: 1 | -1;
   productColors?: [string, string];
-}> = ({ prop, anchor, squeeze = 0, side, productColors }) => (
-  <g transform={`translate(${anchor.x},${anchor.y})`}>
-    {prop === 'tube' && <ProductTube colors={productColors} size={0.94} squeeze={squeeze * 0.35} />}
-    {prop === 'tubeInvert' && <InvertedProductTube colors={productColors} size={0.92} squeeze={squeeze} />}
-    {prop === 'spray' && <SprayBottle colors={productColors} size={0.96} press={squeeze} aimDir={side === 1 ? -1 : 1} />}
-    {prop === 'jar' && <CosmeticJar colors={productColors} size={0.96} open={false} />}
-    {prop === 'jarOpen' && <CosmeticJar colors={productColors} size={0.96} open />}
-    {prop === 'dropper' && <DropperPipette colors={productColors} size={0.98} squeeze={squeeze} />}
-    {prop === 'serumBottle' && <SerumBottle colors={productColors} size={0.98} />}
-    {prop === 'box' && <ProductBox colors={productColors} size={0.92} />}
-    {prop === 'cup' && <DrinkCup colors={productColors} size={0.96} />}
-    {prop === 'phone' && <PhoneProp size={0.98} accent={productColors?.[1]} scroll={squeeze} />}
+}> = ({ prop, anchor, squeeze = 0, propScale = 1, side, productColors }) => (
+  <g transform={`translate(${anchor.x},${anchor.y}) scale(${propScale})`}>
+    {prop === 'tube' && <ProductTube colors={productColors} size={1.02} squeeze={squeeze * 0.35} />}
+    {prop === 'tubeInvert' && <InvertedProductTube colors={productColors} size={0.98} squeeze={squeeze} />}
+    {prop === 'spray' && <SprayBottle colors={productColors} size={1.02} press={squeeze} aimDir={side === 1 ? -1 : 1} />}
+    {prop === 'jar' && <CosmeticJar colors={productColors} size={1.02} open={false} />}
+    {prop === 'jarOpen' && <CosmeticJar colors={productColors} size={1.02} open />}
+    {prop === 'dropper' && <DropperPipette colors={productColors} size={1.05} squeeze={squeeze} />}
+    {prop === 'serumBottle' && <SerumBottle colors={productColors} size={1.04} />}
+    {prop === 'box' && <ProductBox colors={productColors} size={1.05} />}
+    {prop === 'cup' && <DrinkCup colors={productColors} size={1.02} strawDir={side === 1 ? -1 : 1} />}
+    {prop === 'phone' && <PhoneProp size={1.08} accent={productColors?.[1]} scroll={squeeze} />}
+    {prop === 'lipstick' && <LipstickProp colors={productColors} size={1.06} />}
+    {prop === 'mirror' && <HandMirrorProp colors={productColors} size={1.02} />}
+    {prop === 'book' && <OpenBookProp colors={productColors} size={1.02} />}
+    {prop === 'pill' && <CapsulePillProp colors={productColors} size={1.05} />}
+    {prop === 'pillBottle' && <PillBottleProp colors={productColors} size={1.02} />}
   </g>
 );
 
-// ---------------- Thành Phần Bàn Tay 5 Ngón & Cầm Nắm Hoàn Chỉnh ----------------
 export const HandRig: React.FC<{
   hand: HandPose;
   skin: string;
@@ -977,27 +987,19 @@ export const HandRig: React.FC<{
 
   return (
     <g>
-      {/* Khớp cầu cổ tay nối liền cẳng tay trước khi xoay cổ tay giữ vật phẩm */}
-      {attached && (
-        <circle cx={0} cy={-1} r={9.6} fill={skin} />
-      )}
+      {attached && <circle cx={0} cy={-1} r={9.2} fill={skin} />}
 
       <g transform={sk.alignDeg ? `rotate(${sk.alignDeg})` : undefined}>
-        {/* Lớp 1: Các ngón phía sau lòng bàn tay / phía sau vật phẩm */}
         {backFingers.map((e) => (
           <FingerRender key={e.key} chain={e.chain} skin={skin} />
         ))}
         {thumb.layer === 'back' && <FingerRender chain={thumb} skin={skin} isThumb />}
 
-        {/* Đệm bàn tay (Palm / Dorsal / Grasp Cradle) */}
         <g>
           <path d={sk.palmPath} fill={skin} stroke={OUT} strokeWidth={PSW} strokeLinejoin="round" />
-          {attached && (
-            <ellipse cx={0} cy={-1.2} rx={8.8} ry={5.4} fill={skin} />
-          )}
+          {attached && <ellipse cx={0} cy={-1.2} rx={8.5} ry={5.2} fill={skin} />}
           <path d={sk.palmShadePath} fill={skinD} opacity={0.4} />
 
-          {/* Đường chỉ tay & gò cái (thenar crease) khi nhìn lòng bàn tay không bị vật che */}
           {!sk.isGrasp && hand.palmSide === 'palm' && (
             <path
               d={`M${ts * -8.5},16.5 Q0,13.5 ${ts * 8.5},18.8 M${ts * 3.5},6.5 Q${ts * 7.5},11.5 ${ts * 6.5},18.5`}
@@ -1008,7 +1010,6 @@ export const HandRig: React.FC<{
               opacity={0.55}
             />
           )}
-          {/* Gân mu bàn tay & khớp knuckle nhẹ khi nhìn mu bàn tay */}
           {!sk.isGrasp && hand.palmSide === 'back' && (
             <path
               d={`M${ts * -6},20.5 L${ts * -3.5},12 M0,22 L0,12 M${ts * 6},20.5 L${ts * 3.5},12`}
@@ -1021,40 +1022,27 @@ export const HandRig: React.FC<{
           )}
         </g>
 
-        {/* Lớp 2: Vật phẩm nằm gọn trong hõm lòng bàn tay */}
         {hand.prop && sk.propAnchor && (
           <HeldPropView
             prop={hand.prop}
             anchor={sk.propAnchor}
             squeeze={hand.squeeze}
+            propScale={hand.propScale}
             side={side}
             productColors={productColors}
           />
         )}
 
-        {/* Lớp 3: Các đốt ngón tay quấn ngang phía trước vật phẩm + Ngón cái đối chiếu */}
         {frontFingers.map((e) => (
-          <FingerRender
-            key={e.key}
-            chain={e.chain}
-            skin={skin}
-            contactShadow={sk.isGrasp}
-          />
+          <FingerRender key={e.key} chain={e.chain} skin={skin} contactShadow={sk.isGrasp} />
         ))}
         {thumb.layer === 'front' && (
-          <FingerRender
-            chain={thumb}
-            skin={skin}
-            isThumb
-            contactShadow={sk.isGrasp}
-          />
+          <FingerRender chain={thumb} skin={skin} isThumb contactShadow={sk.isGrasp} />
         )}
 
-        {/* Nối liền lại mặt trong cổ tay khi gắn với cẳng tay */}
-        {attached && <circle cx={0} cy={-2} r={7.2} fill={skin} />}
+        {attached && <circle cx={0} cy={-2} r={7} fill={skin} />}
       </g>
 
-      {/* Lớp phủ khung xương 21 khớp (Cổ tay + 5 Xương bàn + Cung MCP + 14 Đốt ngón) */}
       {showRig && <HandRigOverlay sk={sk} />}
     </g>
   );
@@ -1066,16 +1054,7 @@ export const HandRigOverlay: React.FC<{ sk: HandSkeletonPts }> = ({ sk }) => {
 
   return (
     <g pointerEvents="none" transform={sk.alignDeg ? `rotate(${sk.alignDeg})` : undefined}>
-      {/* Cung ngang khớp bàn-ngón (Transverse Metacarpal Arch) */}
-      <polyline
-        points={archPts}
-        fill="none"
-        stroke="#38bdf8"
-        strokeWidth={1.1}
-        strokeDasharray="2 1.8"
-        opacity={0.85}
-      />
-
+      <polyline points={archPts} fill="none" stroke="#38bdf8" strokeWidth={1.1} strokeDasharray="2 1.8" opacity={0.85} />
       {allKeys.map((k) => {
         const ch = sk.chains[k];
         const [mc0, mc1] = sk.metacarpals[k];
@@ -1085,7 +1064,6 @@ export const HandRigOverlay: React.FC<{ sk: HandSkeletonPts }> = ({ sk }) => {
 
         return (
           <g key={k}>
-            {/* Xương bàn tay (Metacarpal I..V) nối từ khối xương cổ tay tới khớp gốc ngón */}
             <line
               x1={mc0.x}
               y1={mc0.y}
@@ -1096,7 +1074,6 @@ export const HandRigOverlay: React.FC<{ sk: HandSkeletonPts }> = ({ sk }) => {
               strokeDasharray="2.2 1.8"
               opacity={0.9}
             />
-            {/* Chuỗi 3 đoạn xương ngón (CMC-MCP-IP cho cái / MCP-PIP-DIP cho 4 ngón) */}
             <polyline
               points={`${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`}
               fill="none"
@@ -1106,22 +1083,12 @@ export const HandRigOverlay: React.FC<{ sk: HandSkeletonPts }> = ({ sk }) => {
               strokeLinejoin="round"
             />
             {[p0, p1, p2].map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={i === 0 ? 2.1 : 1.75}
-                fill="#ffffff"
-                stroke={col}
-                strokeWidth={1.15}
-              />
+              <circle key={i} cx={p.x} cy={p.y} r={i === 0 ? 2.1 : 1.75} fill="#ffffff" stroke={col} strokeWidth={1.15} />
             ))}
             <circle cx={p3.x} cy={p3.y} r={1.55} fill={col} stroke="#ffffff" strokeWidth={0.6} />
           </g>
         );
       })}
-
-      {/* Khớp cổ tay quay-cổ tay (Radiocarpal Wrist Joint) */}
       <circle cx={sk.wrist.x} cy={sk.wrist.y} r={3.5} fill="#ff3b5c" stroke="#ffffff" strokeWidth={1.3} />
     </g>
   );

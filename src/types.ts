@@ -1,17 +1,22 @@
 import type { PartialRigOverride } from './characters/rigTypes';
 
+export type BodyType = 'female' | 'male' | 'child';
+
 export type Pose =
   | 'idle' | 'wave' | 'point' | 'hold' | 'give' | 'shy' | 'wash'
   | 'thumbs' | 'cheer' | 'think' | 'sad' | 'present'
   | 'walk' | 'run' | 'jump' | 'bow' | 'confident' | 'crossed'
   | 'squeeze' | 'apply' | 'pat' | 'checkFace' | 'spray'
   | 'pickup' | 'openJar' | 'dropper' | 'holdBox' | 'drink' | 'inspectItem'
+  | 'applyLip' | 'washHair' | 'scratchHead' | 'smellProduct' | 'takePill'
+  | 'mirrorCheck' | 'readBook' | 'tired' | 'celebrate' | 'whisper'
   | 'ok' | 'peace' | 'heart' | 'count' | 'stop' | 'shrug' | 'clap' | 'pointDown' | 'phone';
 
 export type HandPreset =
   | 'relaxed' | 'open' | 'splay' | 'fist' | 'point' | 'thumbsUp'
   | 'peace' | 'ok' | 'heartFinger' | 'pinch'
   | 'holdTube' | 'squeezeTube' | 'holdSpray' | 'holdJar' | 'pinchDropper' | 'holdBox' | 'holdCup' | 'phoneHold'
+  | 'holdLipstick' | 'holdMirror' | 'holdBook' | 'pinchPill'
   | 'cupPalm' | 'presentPalm' | 'touchFace' | 'chinRest'
   | 'countOne' | 'countTwo' | 'countThree' | 'waveSpread';
 
@@ -23,6 +28,8 @@ export type Fx =
 
 export type CharDef = {
   gender: 'female' | 'male';
+  /** Loại khung xương giải phẫu: 'female' (nữ), 'male' (nam), 'child' (trẻ em). Mặc định lấy theo gender */
+  bodyType?: BodyType;
   skin: string;
   hair: 'long' | 'short' | 'bun' | 'spiky' | 'bob';
   hairColor: string;

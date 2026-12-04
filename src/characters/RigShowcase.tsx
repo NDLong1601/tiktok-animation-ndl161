@@ -4,10 +4,10 @@ import type { CharDef, Expr, HandPreset, Pose } from '../types';
 import { FONT, useFonts } from '../Video';
 import { Character, CharacterDefs } from './Character';
 import { HandRig, resolveHandPreset } from './HandRig';
-import { noEmoji } from '../util';
 
 const FEMALE: CharDef = {
   gender: 'female',
+  bodyType: 'female',
   skin: '#f6cfae',
   hair: 'long',
   hairColor: '#3a2418',
@@ -17,11 +17,36 @@ const FEMALE: CharDef = {
 
 const MALE: CharDef = {
   gender: 'male',
+  bodyType: 'male',
   skin: '#efc29c',
   hair: 'spiky',
   hairColor: '#1f1a17',
   shirt: '#5aa9e6',
   pants: '#2f3b52',
+};
+
+const CHILD_GIRL: CharDef = {
+  gender: 'female',
+  bodyType: 'child',
+  skin: '#f8d8be',
+  hair: 'bun',
+  hairColor: '#3a2418',
+  shirt: '#fbbf24',
+  pants: '#f472b6',
+  bottom: 'skirt',
+  shoes: '#fb7185',
+};
+
+const CHILD_BOY: CharDef = {
+  gender: 'male',
+  bodyType: 'child',
+  skin: '#f4cba8',
+  hair: 'short',
+  hairColor: '#2d1e16',
+  shirt: '#34d399',
+  pants: '#3b82f6',
+  bottom: 'pants',
+  shoes: '#f59e0b',
 };
 
 const PRODUCT_COLORS: [string, string] = ['#ffffff', '#4aa3e0'];
@@ -34,54 +59,24 @@ const CellLabel: React.FC<{ x: number; y: number; text: string; sub?: string }> 
       textAnchor="middle"
       fontFamily={FONT}
       fontWeight={800}
-      fontSize={25}
+      fontSize={22}
       fill="#1e293b"
       stroke="#ffffff"
-      strokeWidth={7}
+      strokeWidth={6}
       paintOrder="stroke"
       strokeLinejoin="round"
     >
-      {noEmoji(text)}
+      {text}
     </text>
     {sub && (
-      <text x={x} y={y + 24} textAnchor="middle" fontFamily={FONT} fontWeight={500} fontSize={15} fill="#64748b">
-        {noEmoji(sub)}
+      <text x={x} y={y + 22} textAnchor="middle" fontFamily={FONT} fontWeight={500} fontSize={14} fill="#64748b">
+        {sub}
       </text>
     )}
   </g>
 );
 
-const Callout: React.FC<{
-  tx: number;
-  ty: number;
-  lx: number;
-  ly: number;
-  title: string;
-  align?: 'start' | 'end';
-  color?: string;
-}> = ({ tx, ty, lx, ly, title, align = 'start', color = '#0284c7' }) => (
-  <g>
-    <line x1={tx} y1={ty} x2={lx} y2={ly} stroke={color} strokeWidth={2.5} strokeDasharray="4 4" />
-    <circle cx={tx} cy={ty} r={5} fill={color} stroke="#fff" strokeWidth={2} />
-    <text
-      x={lx + (align === 'start' ? 8 : -8)}
-      y={ly + 6}
-      textAnchor={align}
-      fontFamily={FONT}
-      fontWeight={800}
-      fontSize={18}
-      fill="#0f172a"
-      stroke="#ffffff"
-      strokeWidth={5}
-      paintOrder="stroke"
-      strokeLinejoin="round"
-    >
-      {title}
-    </text>
-  </g>
-);
-
-// ---------------- 1. CharacterRigBlueprint (1920 x 1080) ----------------
+// ---------------- 1. CharacterRigBlueprint (1920 x 1080) — 3 Bộ Khung Xương Nam / Nữ / Trẻ Em ----------------
 export const CharacterRigBlueprint: React.FC = () => {
   useFonts();
   const f = useCurrentFrame();
@@ -96,108 +91,112 @@ export const CharacterRigBlueprint: React.FC = () => {
         <CharacterDefs />
         <rect width={1920} height={1080} fill="url(#grid)" />
 
-        <text x={960} y={58} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={38} fill="#0f172a">
-          BỘ KHUNG XƯƠNG NHÂN VẬT 2.5D &amp; GIẢI PHẪU 21 KHỚP BÀN TAY
+        <text x={960} y={54} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={36} fill="#0f172a">
+          3 BỘ KHUNG XƯƠNG GIẢI PHẪU (NAM · NỮ · TRẺ EM) &amp; TAY CO GIÃN LINH HOẠT 2.5D
         </text>
-        <text x={960} y={95} textAnchor="middle" fontFamily={FONT} fontWeight={500} fontSize={20} fill="#475569">
-          Cột sống 2 đoạn · Xoay 3/4 · IK Cánh tay · Cổ tay cầu · 5 Xương bàn + Cung MCP · 14 Đốt ngón &amp; Cầm nắm 3 lớp
-        </text>
-
-        {/* Bảng trái: Nhân vật + Overlay khung xương toàn thân */}
-        <rect x={44} y={130} width={650} height={906} rx={28} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2.5} />
-        <text x={369} y={176} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={24} fill="#0369a1">
-          1. CẤU TRÚC KHỚP TOÀN THÂN (showRig: true)
-        </text>
-        <g transform="translate(369,970) scale(0.84) translate(-540,-1689.6)">
-          <Character
-            def={FEMALE}
-            actor={{ id: 'rig_f', x: 0.5, y: 0.88, scale: 0.94, pose: 'present', expr: 'happy', showRig: true, enter: 'none' }}
-            f={f}
-            env={0}
-            productColors={PRODUCT_COLORS}
-          />
-        </g>
-        <Callout tx={369} ty={455} lx={62} ly={320} title="Đầu & Cổ C7 (2.5D Turn)" align="start" color="#db2777" />
-        <Callout tx={310} ty={590} lx={62} ly={505} title="Xương đòn & Vai" align="start" color="#e11d48" />
-        <Callout tx={250} ty={650} lx={62} ly={615} title="Khuỷu tay IK" align="start" color="#0284c7" />
-        <Callout tx={168} ty={635} lx={62} ly={730} title="Cổ tay + 21 Khớp Ngón" align="start" color="#0284c7" />
-        <Callout tx={369} ty={765} lx={674} ly={715} title="Cột sống & Khung chậu" align="end" color="#e11d48" />
-        <Callout tx={398} ty={860} lx={674} ly={825} title="Khớp Gối (Knee)" align="end" color="#0284c7" />
-        <Callout tx={402} ty={950} lx={674} ly={930} title="Cổ chân & Mũi giày" align="end" color="#0284c7" />
-
-        {/* Bảng giữa: Bước đi 3/4 & Cầm nắm sản phẩm */}
-        <rect x={720} y={130} width={530} height={906} rx={28} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2.5} />
-        <text x={985} y={176} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={24} fill="#0369a1">
-          2. VẬN ĐỘNG 3/4 &amp; CẦM NẮM ĐẠO CỤ
-        </text>
-        <g transform="translate(985,565) scale(0.42) translate(-540,-1689.6)">
-          <Character
-            def={MALE}
-            actor={{ id: 'rig_walk', x: 0.5, y: 0.88, scale: 1, pose: 'walk', expr: 'happy', showRig: true, enter: 'none' }}
-            f={f}
-            env={0}
-            productColors={PRODUCT_COLORS}
-          />
-        </g>
-        <text x={985} y={608} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={19} fill="#334155">
-          Bước đi 3/4 (walk) — Giày xoay chiều tiến + Đánh tay 1:1
-        </text>
-        <line x1={756} y1={628} x2={1214} y2={628} stroke="#e2e8f0" strokeWidth={2} />
-        <g transform="translate(985,972) scale(0.42) translate(-540,-1689.6)">
-          <Character
-            def={FEMALE}
-            actor={{ id: 'rig_squeeze', x: 0.5, y: 0.88, scale: 1, pose: 'squeeze', expr: 'happy', showRig: false, enter: 'none' }}
-            f={f}
-            env={0}
-            productColors={PRODUCT_COLORS}
-          />
-        </g>
-        <text x={985} y={1010} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={19} fill="#334155">
-          Phối hợp 2 tay: Bóp tuýp kem chảy vào lòng bàn tay khụm
+        <text x={960} y={90} textAnchor="middle" fontFamily={FONT} fontWeight={500} fontSize={19} fill="#475569">
+          Nam vai chữ V (~4.7 đầu) · Nữ eo đồng hồ cát (~4.3 đầu) · Trẻ em bầu bĩnh (~3.1 đầu) · Tay tự co giãn đưa vật phẩm chuẩn lên môi/mặt
         </text>
 
-        {/* Bảng phải: Phóng to giải phẫu bàn tay 21 khớp DỰNG ĐỨNG */}
-        <rect x={1276} y={130} width={600} height={906} rx={28} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2.5} />
-        <text x={1576} y={176} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={24} fill="#0369a1">
-          3. BÀN TAY 21 KHỚP &amp; ÔM VẬT PHẨM 3 LỚP
+        {/* Bảng trái: 3 Bộ xương Nam - Nữ - Trẻ em đứng cùng mặt sàn bật showRig */}
+        <rect x={36} y={122} width={1180} height={918} rx={26} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2.5} />
+        <text x={626} y={168} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={23} fill="#0369a1">
+          1. SO SÁNH 3 BỘ XƯƠNG TRÊN CÙNG MẶT SÀN (showRig: true)
+        </text>
+        <line x1={76} y1={960} x2={1176} y2={960} stroke="#94a3b8" strokeWidth={4} strokeLinecap="round" />
+
+        {[
+          { cx: 235, label: 'NAM (Vai rộng · Chân dài)', def: MALE, pose: 'present' as Pose, expr: 'happy' as Expr },
+          { cx: 560, label: 'NỮ (Eo thon · Dáng chữ S)', def: FEMALE, pose: 'drink' as Pose, expr: 'happy' as Expr },
+          { cx: 865, label: 'BÉ GÁI (~3.1 đầu · Tay tim lớn)', def: CHILD_GIRL, pose: 'heart' as Pose, expr: 'love' as Expr },
+          { cx: 1085, label: 'BÉ TRAI (Nhảy 2 cái 👍)', def: CHILD_BOY, pose: 'thumbs' as Pose, expr: 'happy' as Expr },
+        ].map((c, idx) => (
+          <g key={idx}>
+            <g transform={`translate(${c.cx},960) scale(0.84) translate(-540,-1689.6)`}>
+              <Character
+                def={c.def}
+                actor={{ id: `bp_${idx}`, x: 0.5, y: 0.88, scale: 1, pose: c.pose, expr: c.expr, showRig: true, enter: 'none' }}
+                f={f}
+                env={0}
+                productColors={PRODUCT_COLORS}
+              />
+            </g>
+            <text x={c.cx} y={1004} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={17} fill="#1e293b">
+              {c.label}
+            </text>
+          </g>
+        ))}
+
+        {/* Bảng phải: Cận cảnh bàn tay 21 khớp & Đạo cụ mới */}
+        <rect x={1242} y={122} width={642} height={918} rx={26} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2.5} />
+        <defs>
+          <clipPath id="bpRightClip">
+            <rect x={1246} y={182} width={634} height={854} rx={22} />
+          </clipPath>
+        </defs>
+        <text x={1563} y={168} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={23} fill="#0369a1">
+          2. CẬN CẢNH KHỚP CẦM NẮM &amp; XỊT SƯƠNG
         </text>
 
-        {/* Bàn tay mở DỰNG ĐỨNG (rotate 180) có khung xương 5 xương bàn + cung MCP + 14 đốt */}
-        <g transform="translate(1560,545) rotate(180) scale(5.0)">
-          <HandRig
-            hand={resolveHandPreset('open')}
-            skin={FEMALE.skin}
-            side={1}
-            forearmWorldDeg={180}
-            showRig
-          />
-        </g>
-        <Callout tx={1560} ty={545} lx={1302} ly={565} title="Cổ tay (Wrist)" align="start" color="#ff3b5c" />
-        <Callout tx={1465} ty={485} lx={1302} ly={450} title="Ngón cái (CMC-MCP-IP)" align="start" color="#d97706" />
-        <Callout tx={1578} ty={418} lx={1852} ly={430} title="Cung khớp MCP" align="end" color="#0284c7" />
-        <Callout tx={1612} ty={325} lx={1852} ly={275} title="3 Đốt MCP / PIP / DIP" align="end" color="#0284c7" />
+        <g clipPath="url(#bpRightClip)">
+          <g transform="translate(1485,435) scale(2.25)">
+            <HandRig
+              hand={resolveHandPreset('holdSpray')}
+              skin={FEMALE.skin}
+              side={1}
+              forearmWorldDeg={0}
+              productColors={PRODUCT_COLORS}
+              showRig
+            />
+          </g>
+          <text x={1415} y={592} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={17} fill="#1e293b">
+            holdSpray (Xịt sương rõ nét)
+          </text>
 
-        {/* Hai dáng bàn tay cận cảnh minh hoạ: Cầm trụ 3 lớp & Vòng OK */}
-        <g transform="translate(1455,835) scale(2.85)">
-          <HandRig
-            hand={resolveHandPreset('holdTube')}
-            skin={FEMALE.skin}
-            side={1}
-            forearmWorldDeg={0}
-            productColors={PRODUCT_COLORS}
-            showRig
-          />
-        </g>
-        <text x={1425} y={1000} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={19} fill="#1e293b">
-          holdTube (Quấn ngang 3 lớp)
-        </text>
+          <g transform="translate(1775,395) scale(2.35)">
+            <HandRig
+              hand={resolveHandPreset('pinchDropper')}
+              skin={FEMALE.skin}
+              side={1}
+              forearmWorldDeg={0}
+              productColors={PRODUCT_COLORS}
+              showRig
+            />
+          </g>
+          <text x={1730} y={592} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={17} fill="#1e293b">
+            pinchDropper (Kẹp 2 ngón)
+          </text>
 
-        <g transform="translate(1735,925) rotate(180) scale(3.9)">
-          <HandRig hand={resolveHandPreset('ok')} skin={MALE.skin} side={1} forearmWorldDeg={180} showRig />
+          <line x1={1280} y1={622} x2={1846} y2={622} stroke="#e2e8f0" strokeWidth={2} />
+
+          <g transform="translate(1435,840) scale(2.7)">
+            <HandRig
+              hand={resolveHandPreset('holdLipstick')}
+              skin={FEMALE.skin}
+              side={1}
+              forearmWorldDeg={0}
+              productColors={PRODUCT_COLORS}
+              showRig
+            />
+          </g>
+          <text x={1415} y={998} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={17} fill="#1e293b">
+            holdLipstick (Son môi vát)
+          </text>
+
+          <g transform="translate(1735,845) scale(2.35)">
+            <HandRig
+              hand={resolveHandPreset('holdCup')}
+              skin={MALE.skin}
+              side={1}
+              forearmWorldDeg={0}
+              productColors={PRODUCT_COLORS}
+              showRig
+            />
+          </g>
+          <text x={1730} y={998} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={17} fill="#1e293b">
+            holdCup (Ống hút hướng môi)
+          </text>
         </g>
-        <text x={1735} y={1000} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={19} fill="#1e293b">
-          ok (Đầu ngón chạm khít)
-        </text>
       </svg>
     </AbsoluteFill>
   );
@@ -213,18 +212,18 @@ const HAND_SHOWCASE_ITEMS: {
   oy?: number;
   scale?: number;
 }[] = [
-  { preset: 'holdTube', label: 'holdTube', sub: 'Quấn ngang tuýp sản phẩm', rot: 0, ox: 28, oy: 48, scale: 1.95 },
-  { preset: 'squeezeTube', label: 'squeezeTube', sub: 'Siết bóp tuýp kem dốc ngược', rot: 0, ox: 28, oy: 34, scale: 1.85 },
-  { preset: 'holdSpray', label: 'holdSpray', sub: 'Ngón trỏ ấn đỉnh vòi xịt', rot: 0, ox: 26, oy: 44, scale: 2.0 },
-  { preset: 'pinchDropper', label: 'pinchDropper', sub: 'Nhúm 3 ngón bầu ống Serum', rot: 0, ox: 42, oy: 12, scale: 2.15 },
-  { preset: 'holdJar', label: 'holdJar', sub: 'Ôm tròn hũ kem / TPCN', rot: 0, ox: 34, oy: 42, scale: 2.35 },
-  { preset: 'phoneHold', label: 'phoneHold', sub: 'Đỡ máy + Ngón út kê đáy', rot: 0, ox: 30, oy: 44, scale: 1.95 },
-  { preset: 'cupPalm', label: 'cupPalm', sub: 'Bàn tay khụm hướng lên', rot: -90, ox: -48, oy: 38, scale: 3.1 },
-  { preset: 'thumbsUp', label: 'thumbsUp', sub: 'Giơ ngón cái thẳng đứng', rot: -98, ox: -48, oy: 46, scale: 3.1 },
-  { preset: 'ok', label: 'ok', sub: 'Vòng tròn OK khép khít', rot: 180, ox: 8, oy: 96, scale: 3.05 },
-  { preset: 'heartFinger', label: 'heartFinger', sub: 'Bắn tim Hàn Quốc', rot: 180, ox: 4, oy: 96, scale: 3.2 },
-  { preset: 'peace', label: 'peace', sub: 'Chữ V dựng thẳng', rot: 180, ox: 0, oy: 98, scale: 3.0 },
-  { preset: 'fist', label: 'fist', sub: 'Nắm đấm giải phẫu thực', rot: 180, ox: 0, oy: 84, scale: 3.3 },
+  { preset: 'holdSpray', label: 'holdSpray', sub: 'Chóp sương + Ấn vòi rõ nét', rot: 0, ox: 48, oy: 42, scale: 1.95 },
+  { preset: 'pinchDropper', label: 'pinchDropper', sub: 'Kẹp 2 ngón bầu ống Serum', rot: 0, ox: 52, oy: -4, scale: 1.95 },
+  { preset: 'holdLipstick', label: 'holdLipstick', sub: 'Kẹp thỏi son đưa lên môi', rot: 0, ox: 42, oy: 36, scale: 2.35 },
+  { preset: 'holdCup', label: 'holdCup', sub: 'Cầm cốc có ống hút nghiêng', rot: 0, ox: 28, oy: 48, scale: 1.9 },
+  { preset: 'holdMirror', label: 'holdMirror', sub: 'Cầm cán gương bầu dục', rot: 0, ox: 22, oy: 56, scale: 1.85 },
+  { preset: 'pinchPill', label: 'pinchPill', sub: 'Nhúm viên nang vitamin', rot: 0, ox: 42, oy: 24, scale: 2.45 },
+  { preset: 'holdTube', label: 'holdTube', sub: 'Quấn ngang tuýp sản phẩm', rot: 0, ox: 28, oy: 48, scale: 1.85 },
+  { preset: 'squeezeTube', label: 'squeezeTube', sub: 'Siết bóp tuýp kem dốc ngược', rot: 0, ox: 28, oy: 32, scale: 1.78 },
+  { preset: 'phoneHold', label: 'phoneHold', sub: 'Đỡ máy + Ngón út kê đáy', rot: 0, ox: 30, oy: 44, scale: 1.82 },
+  { preset: 'thumbsUp', label: 'thumbsUp', sub: 'Giơ ngón cái thẳng đứng', rot: -98, ox: -48, oy: 46, scale: 3.05 },
+  { preset: 'ok', label: 'ok', sub: 'Vòng tròn OK khép khít', rot: 180, ox: 8, oy: 96, scale: 3.0 },
+  { preset: 'heartFinger', label: 'heartFinger', sub: 'Bắn tim Hàn Quốc 🫰', rot: 180, ox: 4, oy: 96, scale: 3.15 },
 ];
 
 export const HandFingerShowcase: React.FC = () => {
@@ -233,7 +232,7 @@ export const HandFingerShowcase: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: '#f1f5f9' }}>
       <svg viewBox="0 0 1920 1080" width={1920} height={1080}>
         <text x={960} y={54} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={36} fill="#0f172a">
-          THƯ VIỆN CẦM NẮM VẬT PHẨM &amp; KHỚP NGÓN TAY CHUẨN GIẢI PHẪU
+          30 DÁNG BÀN TAY 21 KHỚP &amp; CẦM NẮM ĐẠO CỤ THỰC TẾ
         </text>
         {HAND_SHOWCASE_ITEMS.map((item, idx) => {
           const col = idx % 4;
@@ -242,7 +241,7 @@ export const HandFingerShowcase: React.FC = () => {
           const cy = 225 + row * 315;
           const hp = resolveHandPreset(item.preset);
           const isGrasp = Boolean(hp.grasp);
-          const sc = item.scale ?? 3.1;
+          const sc = item.scale ?? 3.0;
           const ox = item.ox ?? 0;
           const oy = item.oy ?? 0;
           const clipId = `handCard${idx}`;
@@ -250,13 +249,13 @@ export const HandFingerShowcase: React.FC = () => {
             <g key={item.preset}>
               <defs>
                 <clipPath id={clipId}>
-                  <rect x={cx - 205} y={cy - 70} width={410} height={223} rx={24} />
+                  <rect x={cx - 205} y={cy - 135} width={410} height={288} rx={24} />
                 </clipPath>
               </defs>
               <rect x={cx - 205} y={cy - 135} width={410} height={288} rx={24} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2} />
               <g clipPath={`url(#${clipId})`}>
-                <circle cx={cx} cy={cy + 48} r={78} fill="#e0f2fe" opacity={0.75} />
-                <g transform={`translate(${cx + ox * 0.85},${cy + 22 + oy * 0.85}) rotate(${item.rot}) scale(${sc * 0.85})`}>
+                <circle cx={cx} cy={cy + 40} r={82} fill="#e0f2fe" opacity={0.75} />
+                <g transform={`translate(${cx + ox},${cy + oy}) rotate(${item.rot}) scale(${sc})`}>
                   <HandRig
                     hand={hp}
                     skin={idx % 2 === 0 ? FEMALE.skin : MALE.skin}
@@ -266,8 +265,7 @@ export const HandFingerShowcase: React.FC = () => {
                   />
                 </g>
               </g>
-              <line x1={cx - 185} y1={cy - 70} x2={cx + 185} y2={cy - 70} stroke="#e2e8f0" strokeWidth={2} />
-              <CellLabel x={cx} y={cy - 102} text={item.label} sub={item.sub} />
+              <CellLabel x={cx} y={cy - 96} text={item.label} sub={item.sub} />
             </g>
           );
         })}
@@ -276,28 +274,33 @@ export const HandFingerShowcase: React.FC = () => {
   );
 };
 
-// ---------------- 3. ActionLibraryShowcase (1920 x 1500) - 20 Động Tác Vận Động & Cầm Nắm ----------------
-const NEW_ACTIONS: { pose: Pose; expr: Expr; label: string; male?: boolean; frameOverride?: number }[] = [
-  { pose: 'pickup', expr: 'happy', label: 'pickup (Nhặt SP)', male: false, frameOverride: 24 },
-  { pose: 'inspectItem', expr: 'happy', label: 'inspectItem (Soi nhãn)', male: true },
-  { pose: 'squeeze', expr: 'happy', label: 'squeeze (Bóp kem)', male: false },
-  { pose: 'openJar', expr: 'happy', label: 'openJar (Lấy kem hũ)', male: false },
-  { pose: 'dropper', expr: 'love', label: 'dropper (Nhỏ Serum)', male: false },
-  { pose: 'spray', expr: 'happy', label: 'spray (Ấn vòi xịt)', male: false },
-  { pose: 'holdBox', expr: 'happy', label: 'holdBox (Cầm hộp 2 tay)', male: true },
-  { pose: 'drink', expr: 'happy', label: 'drink (Uống bình)', male: false },
-  { pose: 'apply', expr: 'happy', label: 'apply (Thoa má)', male: false },
-  { pose: 'phone', expr: 'neutral', label: 'phone (Lướt máy)', male: true },
-  { pose: 'walk', expr: 'happy', label: 'walk (Bước đi 3/4)', male: true, frameOverride: 11 },
-  { pose: 'run', expr: 'surprised', label: 'run (Chạy 3/4)', male: false },
-  { pose: 'jump', expr: 'happy', label: 'jump (Nhảy cao)', male: true, frameOverride: 18 },
-  { pose: 'bow', expr: 'happy', label: 'bow (Cúi chào 3/4)', male: false, frameOverride: 20 },
-  { pose: 'confident', expr: 'smug', label: 'confident (Chống nạnh)', male: true },
-  { pose: 'crossed', expr: 'smug', label: 'crossed (Khoanh tay)', male: false },
-  { pose: 'ok', expr: 'happy', label: 'ok (Dấu OK)', male: true },
-  { pose: 'peace', expr: 'happy', label: 'peace (Chữ V)', male: false },
-  { pose: 'heart', expr: 'love', label: 'heart (Bắn tim)', male: false },
-  { pose: 'clap', expr: 'happy', label: 'clap (Vỗ tay)', male: false },
+// ---------------- 3. ActionLibraryShowcase (1920 x 1760) — Kiểm chứng 25 Động tác Cầm nắm, Lên môi/mặt & Vận động ----------------
+const CHECK_ACTIONS: { pose: Pose; expr: Expr; label: string; def: CharDef; frameOverride?: number }[] = [
+  { pose: 'pickup', expr: 'happy', label: 'pickup (Nhặt SP)', def: FEMALE, frameOverride: 24 },
+  { pose: 'hold', expr: 'smug', label: 'hold (Cầm trụ SP)', def: FEMALE },
+  { pose: 'give', expr: 'happy', label: 'give (Đưa mời 3/4)', def: MALE },
+  { pose: 'inspectItem', expr: 'happy', label: 'inspectItem (Soi nhãn)', def: MALE },
+  { pose: 'spray', expr: 'happy', label: 'spray (Xịt sương rõ)', def: FEMALE, frameOverride: 6 },
+  { pose: 'dropper', expr: 'love', label: 'dropper (Nhỏ Serum)', def: FEMALE },
+  { pose: 'drink', expr: 'happy', label: 'drink (Chạm đúng môi)', def: FEMALE },
+  { pose: 'applyLip', expr: 'happy', label: 'applyLip (Thoa son môi)', def: FEMALE },
+  { pose: 'smellProduct', expr: 'happy', label: 'smellProduct (Ngửi SP)', def: FEMALE },
+  { pose: 'washHair', expr: 'happy', label: 'washHair (Gội đầu bọt)', def: FEMALE },
+  { pose: 'apply', expr: 'happy', label: 'apply (Thoa kem má)', def: FEMALE },
+  { pose: 'pat', expr: 'love', label: 'pat (Vỗ thẩm thấu)', def: FEMALE, frameOverride: 8 },
+  { pose: 'mirrorCheck', expr: 'happy', label: 'mirrorCheck (Soi gương)', def: FEMALE },
+  { pose: 'takePill', expr: 'happy', label: 'takePill (Uống TPCN)', def: MALE },
+  { pose: 'holdBox', expr: 'happy', label: 'holdBox (Bê hộp 2 tay)', def: MALE },
+  { pose: 'readBook', expr: 'neutral', label: 'readBook (Đọc sách mở)', def: FEMALE },
+  { pose: 'phone', expr: 'neutral', label: 'phone (Lướt điện thoại)', def: MALE },
+  { pose: 'walk', expr: 'happy', label: 'walk (Bước đi 8 pha)', def: MALE, frameOverride: 22 },
+  { pose: 'run', expr: 'surprised', label: 'run (Chạy thể thao)', def: FEMALE, frameOverride: 12 },
+  { pose: 'jump', expr: 'happy', label: 'jump (Nhảy co gối)', def: FEMALE, frameOverride: 20 },
+  { pose: 'pointDown', expr: 'happy', label: 'pointDown (Chỉ giỏ CTA)', def: FEMALE, frameOverride: 6 },
+  { pose: 'clap', expr: 'happy', label: 'clap (Vỗ tay sóng âm)', def: FEMALE, frameOverride: 0 },
+  { pose: 'shrug', expr: 'worried', label: 'shrug (Nhún vai 🤷)', def: MALE },
+  { pose: 'scratchHead', expr: 'worried', label: 'scratchHead (Gãi đầu)', def: MALE },
+  { pose: 'celebrate', expr: 'happy', label: 'celebrate (Fist Pump)', def: CHILD_BOY, frameOverride: 6 },
 ];
 
 export const ActionLibraryShowcase: React.FC = () => {
@@ -305,28 +308,26 @@ export const ActionLibraryShowcase: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: '#f8fafc' }}>
-      <svg viewBox="0 0 1920 1700" width={1920} height={1700}>
+      <svg viewBox="0 0 1920 1760" width={1920} height={1760}>
         <CharacterDefs />
-        <text x={960} y={54} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={36} fill="#0f172a">
-          DEMO THAO TÁC CẦM NẮM VẬT PHẨM &amp; VẬN ĐỘNG CƠ THỂ 2.5D
+        <text x={960} y={52} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={35} fill="#0f172a">
+          KIỂM CHỨNG 25 ĐỘNG TÁC CẦM NẮM, ĐƯA LÊN MẶT/MÔI &amp; VẬN ĐỘNG 2.5D
         </text>
-        {NEW_ACTIONS.map((item, idx) => {
+        {CHECK_ACTIONS.map((item, idx) => {
           const col = idx % 5;
           const row = Math.floor(idx / 5);
           const cx = 212 + col * 374;
-          const top = 88 + row * 400;
-          const cy = top + 375;
-          const sc = item.pose === 'jump' ? 0.32 : 0.36;
+          const cy = 395 + row * 332;
+          const sc = item.pose === 'jump' ? 0.31 : 0.35;
           return (
-            <g key={item.pose}>
-              <rect x={cx - 170} y={top} width={340} height={385} rx={22} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
-              <line x1={cx - 150} y1={top + 52} x2={cx + 150} y2={top + 52} stroke="#e2e8f0" strokeWidth={2} />
-              <ellipse cx={cx} cy={cy - 22} rx={95} ry={18} fill="#bae6fd" opacity={0.45} />
-              <g transform={`translate(${cx},${cy - 22}) scale(${sc}) translate(-540,-1689.6)`}>
+            <g key={`${item.pose}_${idx}`}>
+              <rect x={cx - 172} y={cy - 302} width={344} height={315} rx={20} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
+              <ellipse cx={cx} cy={cy - 18} rx={92} ry={16} fill="#bae6fd" opacity={0.45} />
+              <g transform={`translate(${cx},${cy - 18}) scale(${sc}) translate(-540,-1689.6)`}>
                 <Character
-                  def={item.male ? MALE : FEMALE}
+                  def={item.def}
                   actor={{
-                    id: `act_${item.pose}`,
+                    id: `act_${item.pose}_${idx}`,
                     x: 0.5,
                     y: 0.88,
                     scale: 1,
@@ -339,7 +340,7 @@ export const ActionLibraryShowcase: React.FC = () => {
                   productColors={PRODUCT_COLORS}
                 />
               </g>
-              <CellLabel x={cx} y={top + 34} text={item.label} />
+              <CellLabel x={cx} y={cy - 270} text={item.label} />
             </g>
           );
         })}
@@ -348,20 +349,26 @@ export const ActionLibraryShowcase: React.FC = () => {
   );
 };
 
-// ---------------- 4. ClassicPosesShowcase (1920 x 1000) - 12 Tư Thế Cơ Bản ----------------
-const CLASSIC_POSES: { pose: Pose; expr: Expr; male?: boolean }[] = [
-  { pose: 'idle', expr: 'happy', male: false },
-  { pose: 'wave', expr: 'happy', male: true },
-  { pose: 'point', expr: 'happy', male: true },
-  { pose: 'hold', expr: 'smug', male: true },
-  { pose: 'give', expr: 'happy', male: true },
-  { pose: 'shy', expr: 'shy', male: false },
-  { pose: 'wash', expr: 'happy', male: false },
-  { pose: 'thumbs', expr: 'happy', male: true },
-  { pose: 'cheer', expr: 'happy', male: false },
-  { pose: 'think', expr: 'neutral', male: true },
-  { pose: 'sad', expr: 'sad', male: false },
-  { pose: 'present', expr: 'happy', male: false },
+// ---------------- 4. ClassicPosesShowcase (1920 x 1200) — So sánh Hành động theo Giới tính & Trẻ em ----------------
+const GENDER_COMPARE_CELLS: { pose: Pose; expr: Expr; label: string; def: CharDef; frameOverride?: number }[] = [
+  { pose: 'shy', expr: 'shy', label: 'shy · Nữ (Ôm má đỏ mặt)', def: FEMALE },
+  { pose: 'shy', expr: 'shy', label: 'shy · Nam (Gãi sau gáy)', def: MALE },
+  { pose: 'heart', expr: 'love', label: 'heart · Nữ (Tim cạnh má)', def: FEMALE },
+  { pose: 'heart', expr: 'love', label: 'heart · Nam (Tim ngang vai)', def: MALE },
+  { pose: 'heart', expr: 'love', label: 'heart · Bé (Tim lớn 2 tay)', def: CHILD_GIRL },
+  { pose: 'peace', expr: 'happy', label: 'peace · Nữ (Chữ V co gót)', def: FEMALE },
+  { pose: 'peace', expr: 'happy', label: 'peace · Bé (Chữ V 2 tay)', def: CHILD_GIRL },
+  { pose: 'thumbs', expr: 'happy', label: 'thumbs · Nam (1 tay ngang vai)', def: MALE },
+  { pose: 'thumbs', expr: 'happy', label: 'thumbs · Bé (2 tay 👍👍)', def: CHILD_BOY },
+  { pose: 'ok', expr: 'happy', label: 'ok · Rõ vòng tròn O 👌', def: FEMALE },
+  { pose: 'present', expr: 'happy', label: 'present · Nữ (Mở 2 tay)', def: FEMALE },
+  { pose: 'present', expr: 'happy', label: 'present · Nam (MC 1 tay)', def: MALE },
+  { pose: 'confident', expr: 'smug', label: 'confident · Nữ (Đẩy hông S)', def: FEMALE },
+  { pose: 'confident', expr: 'smug', label: 'confident · Nam (Vai V)', def: MALE },
+  { pose: 'bow', expr: 'happy', label: 'bow · Nữ (Khép 2 tay)', def: FEMALE, frameOverride: 18 },
+  { pose: 'bow', expr: 'happy', label: 'bow · Nam (Tay ngang ngực)', def: MALE, frameOverride: 18 },
+  { pose: 'whisper', expr: 'smug', label: 'whisper (Bật mí bí mật)', def: FEMALE },
+  { pose: 'jump', expr: 'happy', label: 'jump · Bé (Nhảy ngôi sao)', def: CHILD_BOY, frameOverride: 20 },
 ];
 
 export const ClassicPosesShowcase: React.FC = () => {
@@ -369,23 +376,25 @@ export const ClassicPosesShowcase: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: '#f1f5f9' }}>
-      <svg viewBox="0 0 1920 1000" width={1920} height={1000}>
+      <svg viewBox="0 0 1920 1200" width={1920} height={1200}>
         <CharacterDefs />
-        {CLASSIC_POSES.map((item, idx) => {
+        <text x={960} y={48} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={34} fill="#0f172a">
+          PHÂN BIỆT HÀNH ĐỘNG THEO GIỚI TÍNH &amp; LỨA TUỔI (NAM · NỮ · TRẺ EM)
+        </text>
+        {GENDER_COMPARE_CELLS.map((item, idx) => {
           const col = idx % 6;
           const row = Math.floor(idx / 6);
-          const cx = 175 + col * 314;
-          const cy = 465 + row * 485;
+          const cx = 172 + col * 315;
+          const cy = 415 + row * 375;
           return (
-            <g key={item.pose}>
-              <rect x={cx - 144} y={cy - 430} width={288} height={455} rx={22} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
-              <line x1={cx - 124} y1={cy - 380} x2={cx + 124} y2={cy - 380} stroke="#e2e8f0" strokeWidth={2} />
-              <ellipse cx={cx} cy={cy - 30} rx={98} ry={20} fill="#bae6fd" opacity={0.55} />
-              <g transform={`translate(${cx},${cy - 34}) scale(0.42) translate(-540,-1689.6)`}>
+            <g key={`${item.label}_${idx}`}>
+              <rect x={cx - 146} y={cy - 335} width={292} height={352} rx={20} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
+              <ellipse cx={cx} cy={cy - 18} rx={90} ry={16} fill="#bae6fd" opacity={0.5} />
+              <g transform={`translate(${cx},${cy - 20}) scale(0.36) translate(-540,-1689.6)`}>
                 <Character
-                  def={item.male ? MALE : FEMALE}
+                  def={item.def}
                   actor={{
-                    id: `cls_${item.pose}`,
+                    id: `cls_${idx}`,
                     x: 0.5,
                     y: 0.88,
                     scale: 1,
@@ -393,12 +402,12 @@ export const ClassicPosesShowcase: React.FC = () => {
                     expr: item.expr,
                     enter: 'none',
                   }}
-                  f={f}
+                  f={item.frameOverride ?? f}
                   env={0}
                   productColors={PRODUCT_COLORS}
                 />
               </g>
-              <CellLabel x={cx} y={cy - 396} text={item.pose} />
+              <CellLabel x={cx} y={cy - 302} text={item.label} />
             </g>
           );
         })}
