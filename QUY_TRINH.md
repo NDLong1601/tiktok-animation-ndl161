@@ -9,11 +9,11 @@
 
 ## Mỗi video
 1. Tạo `projects/<ten-san-pham>/`, chép voice thành `voice.wav`, ảnh thành `product.png` (`ffmpeg -i anh.webp product.png`).
-2. `python3 pipeline/transcribe.py projects/<ten>`: bóc lời + mốc thời gian từng từ -> `timeline.json`. Sửa lỗi chính tả trong trường `w` nếu có.
-3. Viết `projects/<ten>/shots.json`: danh sách cảnh khớp từng câu (quy tắc trong SKILL.md, mẫu ở `projects/awsooyor-sua-rua-mat/shots.json`). Với Claude: chỉ cần gọi skill "video-hoat-hinh-san-pham" và đưa đường dẫn thư mục.
+2. `python pipeline/transcribe.py projects/<ten>` (macOS/Linux dùng `python3`): bóc lời + mốc thời gian từng từ -> `timeline.json`. Sửa lỗi chính tả trong trường `w` nếu có.
+3. Viết `projects/<ten>/shots.json`: danh sách cảnh khớp từng câu (32 tư thế + 21 dáng bàn tay 5 ngón trong `.agents/skills/video-hoat-hinh-san-pham/SKILL.md`, mẫu ở `projects/awsooyor-sua-rua-mat/shots.json`). Trong Antigravity/Claude: chỉ cần gọi skill `video-hoat-hinh-san-pham` và đưa đường dẫn thư mục.
 4. Xem thử: `node scripts/render.mjs projects/<ten> --stills 1,5,9` -> ảnh trong `out/`.
 5. Render: `node scripts/render.mjs projects/<ten>` -> `out/<ten>.mp4`.
-6. Chỉnh tay trực quan: `node scripts/render.mjs projects/<ten> --prepare` rồi `npm run studio`.
+6. Chỉnh tay trực quan & xem mẫu khung xương (`CharacterRigBlueprint`, `HandFingerShowcase`, `ActionLibraryShowcase`): `node scripts/render.mjs projects/<ten> --prepare` rồi `npm run studio`, hoặc mở trực tiếp file web tĩnh `thu-vien-dong-tac.html` (`npm run build:web` để build lại khi thêm động tác).
 
 ## Tuỳ chỉnh
 - Nhạc nền: thêm file nhạc vào thư mục dự án, ghi `"music": "nhac.mp3", "musicVolume": 0.1` trong shots.json.

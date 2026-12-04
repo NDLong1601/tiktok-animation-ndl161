@@ -18,3 +18,22 @@ export const shade = (hex: string, amt: number) => {
   const b = clamp((n & 255) + amt, 0, 255);
   return '#' + ((1 << 24) + (Math.round(r) << 16) + (Math.round(g) << 8) + Math.round(b)).toString(16).slice(1);
 };
+
+/** Lò xo giảm chấn giải tích khớp với đường cong spring() của Remotion (không phụ thuộc context Remotion). */
+export const springPop = (
+  frame: number,
+  fps = 30,
+  damping = 12,
+  stiffness = 160,
+  mass = 1,
+): number => {
+  if (frame <= 0) return 0;
+  const t = frame / fps;
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  if (zeta < 1) {
+    const wd = w0 * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + ((zeta * w0) / wd) * Math.sin(wd * t));
+  }
+  return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+};

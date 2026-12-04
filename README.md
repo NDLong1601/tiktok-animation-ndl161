@@ -148,7 +148,7 @@ node scripts/render.mjs projects/ten-san-pham
 | --- | --- |
 | `scene` | bối cảnh (xem [mục 5](#5-thư-viện-có-sẵn)); `tint` đổi màu nền cho `studio`/`closeup` |
 | `camera.zoom`, `panX`, `panY` | zoom và lia máy từ giá trị đầu đến cuối cảnh, hậu cảnh trôi chậm hơn (parallax) |
-| `actors[]` | `id` nhân vật, `x`/`y` vị trí chân (tỉ lệ 0–1), `scale`, `pose`, `expr`, `glow`, `oily`, `flip`, `look` (-1/1), `talking` (nhép miệng), `enter` (pop/left/right/none) |
+| `actors[]` | `id` nhân vật, `x`/`y` vị trí chân (tỉ lệ 0–1), `scale`, `pose`, `expr`, `handL`/`handR` (dáng bàn tay 5 ngón), `showRig` (hiện khung xương), `glow`, `oily`, `flip`, `look` (-1/1), `talking` (nhép miệng), `enter` (pop/left/right/none) |
 | `product` | `hero` = ảnh sản phẩm to giữa màn hình; `card` = nhỏ, đặt theo `x`/`y`/`scale` |
 | `label` | nhãn chữ thường; thêm `tx`/`ty` để vẽ đường chỉ vào đối tượng |
 | `badge` | nhãn tròn đỏ góc trên phải, ví dụ `"ƯU ĐÃI"` |
@@ -167,11 +167,29 @@ Vị trí gợi ý: cảnh rộng `y` 0.86–0.9, `scale` 0.9–1.15; cận mặ
 
 ## 5. Thư viện có sẵn
 
-### Tư thế (`pose`)
+### Bộ khung xương toàn thân & bàn tay 5 ngón
+
+Nhân vật có đầy đủ khớp hông, đùi, gối, cổ chân, mũi giày, cột sống, đầu, vai, khuỷu tay, cổ tay và **5 ngón tay 3 đốt** (CMC/MCP/IP ngón cái; MCP/PIP/DIP cho 4 ngón trỏ–út). Bật `"showRig": true` trên một `actor` để kiểm tra khớp xương, hoặc tuỳ biến riêng tay trái/phải qua `"handL"` / `"handR"`.
+
+> **Xem trực tiếp trên trình duyệt (web tĩnh offline):** Mở file [thu-vien-dong-tac.html](thu-vien-dong-tac.html) để duyệt động 32 hành động, 21 dáng bàn tay 5 ngón, bật/tắt khung xương và chế độ X-Ray. Khi sửa code nhân vật, chạy `npm run build:web` để cập nhật lại file HTML tĩnh này.
+
+![Khung xương nhân vật mẫu](docs/images/khung-xuong-nhan-vat.jpg)
+
+![Thư viện dáng bàn tay 5 ngón](docs/images/ban-tay-ngon-tay.jpg)
+
+Dáng bàn tay (`handL` / `handR`): `relaxed` · `open` · `splay` · `fist` · `point` · `thumbsUp` · `peace` · `ok` · `heartFinger` · `pinch` · `holdTube` · `squeezeTube` · `cupPalm` · `presentPalm` · `touchFace` · `chinRest` · `phoneHold` · `countOne` · `countTwo` · `countThree` · `waveSpread`
+
+### Tư thế cơ bản (`pose`)
 
 ![Tư thế](docs/images/tu-the.jpg)
 
 `idle` · `wave` · `point` · `hold` (cầm sản phẩm) · `give` (đưa sản phẩm) · `shy` · `wash` (rửa mặt) · `thumbs` · `cheer` · `think` · `sad` · `present`
+
+### 20 hành động mới trong thư viện mẫu
+
+![Hành động mới](docs/images/hanh-dong-moi.jpg)
+
+`walk` · `run` · `jump` · `bow` · `confident` · `crossed` · `squeeze` · `apply` · `pat` · `checkFace` · `spray` · `ok` · `peace` · `heart` · `count` · `stop` · `shrug` · `clap` · `pointDown` · `phone`
 
 ### Biểu cảm (`expr`)
 
@@ -233,13 +251,15 @@ SFX tự gắn khi render, không cần khai báo:
 "musicVolume": 0.1
 ```
 
-## 7. Dùng với Claude (skill)
+## 7. Dùng với Antigravity & Claude (skill)
 
-Skill **video-hoat-hinh-san-pham** ([skill/SKILL.md](skill/SKILL.md)) đã lưu trong tài khoản Claude. Chỉ cần nhắn:
+Skill **video-hoat-hinh-san-pham** đã được cài đặt tại `.agents/skills/video-hoat-hinh-san-pham/SKILL.md` (Antigravity tự nhận diện trong workspace) và `C:\Users\PC\.gemini\config\skills\video-hoat-hinh-san-pham\SKILL.md` (toàn cục), đồng bộ với [skill/SKILL.md](skill/SKILL.md). Chỉ cần nhắn:
 
-> Làm video hoạt hình cho sản phẩm trong thư mục `C:\Users\PC\Downloads\<ngày>\<tên sản phẩm>`
+> Dùng skill video-hoat-hinh-san-pham dựng video cho sản phẩm trong thư mục `C:\Users\PC\Downloads\<ngày>\<tên sản phẩm>`
 
-Claude sẽ tự bóc lời, sửa chính tả, viết `shots.json`, xem thử khung hình, render và chép `video-hoat-hinh.mp4` vào lại thư mục đó.
+Agent sẽ tự bóc lời, sửa chính tả, viết `shots.json`, xem thử khung hình, render và chép `video-hoat-hinh.mp4` vào lại thư mục đó.
+
+Xem mẫu khung xương & dáng tay trực quan trong Remotion Studio (`npm run studio`): `CharacterRigBlueprint`, `HandFingerShowcase`, `ActionLibraryShowcase`, `ClassicPosesShowcase`.
 
 ## 8. Cấu trúc thư mục
 

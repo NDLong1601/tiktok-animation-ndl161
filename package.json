@@ -6,6 +6,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "node scripts/render.mjs",
+    "build:web": "node scripts/build-web.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

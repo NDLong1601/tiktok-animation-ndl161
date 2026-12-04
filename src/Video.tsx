@@ -16,7 +16,7 @@ for (const w of ['500', '800', '900']) {
   FONT_FILES.push(['BVP-Latin', w, `fonts/be-vietnam-pro-latin-${w}-normal.woff2`]);
 }
 let fontsLoaded = false;
-const useFonts = () => {
+export const useFonts = () => {
   const [handle] = React.useState(() => (fontsLoaded ? null : delayRender('fonts')));
   React.useEffect(() => {
     if (!handle) return;
@@ -147,6 +147,12 @@ const EXPR_SFX: Partial<Record<string, [string, number, number]>> = {
   surprised: ['slide_up', 0.05, 0.22],
   sad: ['sad', 0.15, 0.18],
 };
+const POSE_SFX: Partial<Record<string, [string, number, number]>> = {
+  jump: ['boing', 0.15, 0.26],
+  clap: ['pop', 0.1, 0.24],
+  squeeze: ['squish', 0.15, 0.28],
+  spray: ['swoosh_air', 0.12, 0.26],
+};
 export const buildCues = (spec: Spec, shots: Shot[]): Cue[] => {
   const cues: Cue[] = [];
   const auto = spec.autoSfx !== false;
@@ -162,8 +168,10 @@ export const buildCues = (spec: Spec, shots: Shot[]): Cue[] => {
       if (s.product?.mode === 'hero' && !used.has('ding')) add('ding', 0.02, 0.4);
       if (s.badge) add('cash', 0.05, 0.45);
       if (s.label) add('pop', 0.07, 0.4);
-      const ex = (s.actors ?? []).map((a) => EXPR_SFX[a.expr ?? ''] ).find(Boolean);
-      if (ex && !used.has(ex[0])) add(ex[0], ex[1], ex[2]);
+      const ex = (s.actors ?? []).map((a) => EXPR_SFX[a.expr ?? '']).find(Boolean);
+      if (ex && !used.has(ex[0])) { used.add(ex[0]); add(ex[0], ex[1], ex[2]); }
+      const ps = (s.actors ?? []).map((a) => POSE_SFX[a.pose ?? '']).find(Boolean);
+      if (ps && !used.has(ps[0])) { used.add(ps[0]); add(ps[0], ps[1], ps[2]); }
       if ((s.actors ?? []).some((a) => a.glow) && !used.has('twinkle') && !used.has('shimmer')) add('shimmer', 0.05, 0.25);
     }
     for (const x of s.sfx ?? []) add(x.name, x.at ?? 0, x.volume ?? 0.4);

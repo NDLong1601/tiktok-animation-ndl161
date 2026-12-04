@@ -1,6 +1,20 @@
+import type { PartialRigOverride } from './characters/rigTypes';
+
 export type Pose =
   | 'idle' | 'wave' | 'point' | 'hold' | 'give' | 'shy' | 'wash'
-  | 'thumbs' | 'cheer' | 'think' | 'sad' | 'present';
+  | 'thumbs' | 'cheer' | 'think' | 'sad' | 'present'
+  | 'walk' | 'run' | 'jump' | 'bow' | 'confident' | 'crossed'
+  | 'squeeze' | 'apply' | 'pat' | 'checkFace' | 'spray'
+  | 'pickup' | 'openJar' | 'dropper' | 'holdBox' | 'drink' | 'inspectItem'
+  | 'ok' | 'peace' | 'heart' | 'count' | 'stop' | 'shrug' | 'clap' | 'pointDown' | 'phone';
+
+export type HandPreset =
+  | 'relaxed' | 'open' | 'splay' | 'fist' | 'point' | 'thumbsUp'
+  | 'peace' | 'ok' | 'heartFinger' | 'pinch'
+  | 'holdTube' | 'squeezeTube' | 'holdSpray' | 'holdJar' | 'pinchDropper' | 'holdBox' | 'holdCup' | 'phoneHold'
+  | 'cupPalm' | 'presentPalm' | 'touchFace' | 'chinRest'
+  | 'countOne' | 'countTwo' | 'countThree' | 'waveSpread';
+
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shy' | 'surprised' | 'smug' | 'love' | 'worried';
 export type SceneName = 'street' | 'bedroom' | 'bathroom' | 'classroom' | 'studio' | 'closeup' | 'cafe';
 export type Fx =
@@ -29,6 +43,13 @@ export type Actor = {
   scale?: number;
   pose?: Pose;
   expr?: Expr;
+  /** tuỳ biến dáng bàn tay 5 ngón trái / phải */
+  handL?: HandPreset;
+  handR?: HandPreset;
+  /** hiển thị khung xương & các khớp (kể cả ngón tay) */
+  showRig?: boolean;
+  /** tinh chỉnh khớp xương thủ công */
+  rig?: PartialRigOverride;
   /** nhép miệng theo voice */
   talking?: boolean;
   /** da phát sáng lấp lánh */
