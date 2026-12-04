@@ -535,23 +535,27 @@ export const solvePose = (pose: Pose, f: number, excited: boolean): BodyRig => {
     }
 
     case 'bow': {
-      // Cúi chào hướng thẳng về phía người xem: thu ngắn phối cảnh dọc thân trên (torsoSquash), vai hạ tròn, đầu cúi xuống trước ngực, hai tay khép trước bụng!
+      // Cúi chào lễ phép 3/4: thân trên đổ nhẹ về trước (nghiêng theo hướng quay + thu ngắn phối cảnh), đầu gập xuống,
+      // hai tay duỗi thẳng khép trước đùi (tay chạm nhau thấp dưới bụng chứ không đặt lên bụng).
       const p = smooth01(Math.min(1, f / 12)) * (0.92 + Math.sin(f / 16) * 0.08);
+      const bt = 0.22;
       return {
         ...base,
-        pelvisY: p * 12,
-        torsoRot: 0,
-        torsoSquash: 1 - p * 0.14,
-        headRot: 0,
-        headY: p * 34,
+        bodyTurn: bt,
+        faceTurn: 0.18,
+        pelvisY: p * 8,
+        torsoRot: p * 11,
+        torsoSquash: 1 - p * 0.12,
+        headRot: p * 12,
+        headY: p * 26,
         armOrder: 'RL',
         L_arm: aimHand(
-          armIK(-1, 188, 526, h('open', { palmSide: 'back' }), 'overTorso', { shY: p * 10, elbowBiasY: 1.8 }),
-          -55,
+          armIK(-1, 196, 612, h('open', { palmSide: 'back' }), 'overTorso', { bodyTurn: bt, shY: p * 8, elbowBiasX: -0.6, elbowBiasY: 2 }),
+          -20,
         ),
         R_arm: aimHand(
-          armIK(1, 212, 526, h('open', { palmSide: 'back' }), 'overTorso', { shY: p * 10, elbowBiasY: 1.8 }),
-          55,
+          armIK(1, 222, 606, h('open', { palmSide: 'back' }), 'overTorso', { bodyTurn: bt, shY: p * 8, elbowBiasX: 0.6, elbowBiasY: 2 }),
+          20,
         ),
         L_leg: defaultLeg('front'),
         R_leg: defaultLeg('front'),
@@ -821,15 +825,16 @@ export const solvePose = (pose: Pose, f: number, excited: boolean): BodyRig => {
       return {
         ...base,
         bodyTurn: 0.15,
-        headRot: 4,
+        headRot: -5,
         L_arm: armIK(-1, 138, 540, hipHand, 'overTorso', { bodyTurn: 0.15 }),
+        // Cổ tay đưa lên ngang cằm, ly nghiêng về phía miệng để ống hút chạm môi
         R_arm: armIK(
           1,
-          246,
-          388 + sip,
-          h('holdCup', { propTilt: -8 }),
+          232,
+          332 + sip,
+          h('holdCup', { propTilt: -18 }),
           'overHead',
-          { bodyTurn: 0.15 },
+          { bodyTurn: 0.15, elbowBiasY: 1.6 },
         ),
       };
     }

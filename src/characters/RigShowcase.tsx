@@ -4,6 +4,7 @@ import type { CharDef, Expr, HandPreset, Pose } from '../types';
 import { FONT, useFonts } from '../Video';
 import { Character, CharacterDefs } from './Character';
 import { HandRig, resolveHandPreset } from './HandRig';
+import { noEmoji } from '../util';
 
 const FEMALE: CharDef = {
   gender: 'female',
@@ -40,11 +41,11 @@ const CellLabel: React.FC<{ x: number; y: number; text: string; sub?: string }> 
       paintOrder="stroke"
       strokeLinejoin="round"
     >
-      {text}
+      {noEmoji(text)}
     </text>
     {sub && (
       <text x={x} y={y + 24} textAnchor="middle" fontFamily={FONT} fontWeight={500} fontSize={15} fill="#64748b">
-        {sub}
+        {noEmoji(sub)}
       </text>
     )}
   </g>
@@ -173,7 +174,7 @@ export const CharacterRigBlueprint: React.FC = () => {
         </g>
         <Callout tx={1560} ty={545} lx={1302} ly={565} title="Cổ tay (Wrist)" align="start" color="#ff3b5c" />
         <Callout tx={1465} ty={485} lx={1302} ly={450} title="Ngón cái (CMC-MCP-IP)" align="start" color="#d97706" />
-        <Callout tx={1578} ty={418} lx={1852} ly={430} title="Cung khớp MCP (Knuckle Arch)" align="end" color="#0284c7" />
+        <Callout tx={1578} ty={418} lx={1852} ly={430} title="Cung khớp MCP" align="end" color="#0284c7" />
         <Callout tx={1612} ty={325} lx={1852} ly={275} title="3 Đốt MCP / PIP / DIP" align="end" color="#0284c7" />
 
         {/* Hai dáng bàn tay cận cảnh minh hoạ: Cầm trụ 3 lớp & Vòng OK */}
@@ -221,8 +222,8 @@ const HAND_SHOWCASE_ITEMS: {
   { preset: 'cupPalm', label: 'cupPalm', sub: 'Bàn tay khụm hướng lên', rot: -90, ox: -48, oy: 38, scale: 3.1 },
   { preset: 'thumbsUp', label: 'thumbsUp', sub: 'Giơ ngón cái thẳng đứng', rot: -98, ox: -48, oy: 46, scale: 3.1 },
   { preset: 'ok', label: 'ok', sub: 'Vòng tròn OK khép khít', rot: 180, ox: 8, oy: 96, scale: 3.05 },
-  { preset: 'heartFinger', label: 'heartFinger', sub: 'Bắn tim Hàn Quốc 🫰', rot: 180, ox: 4, oy: 96, scale: 3.2 },
-  { preset: 'peace', label: 'peace', sub: 'Chữ V dựng thẳng ✌️', rot: 180, ox: 0, oy: 98, scale: 3.0 },
+  { preset: 'heartFinger', label: 'heartFinger', sub: 'Bắn tim Hàn Quốc', rot: 180, ox: 4, oy: 96, scale: 3.2 },
+  { preset: 'peace', label: 'peace', sub: 'Chữ V dựng thẳng', rot: 180, ox: 0, oy: 98, scale: 3.0 },
   { preset: 'fist', label: 'fist', sub: 'Nắm đấm giải phẫu thực', rot: 180, ox: 0, oy: 84, scale: 3.3 },
 ];
 
@@ -249,13 +250,13 @@ export const HandFingerShowcase: React.FC = () => {
             <g key={item.preset}>
               <defs>
                 <clipPath id={clipId}>
-                  <rect x={cx - 205} y={cy - 135} width={410} height={288} rx={24} />
+                  <rect x={cx - 205} y={cy - 70} width={410} height={223} rx={24} />
                 </clipPath>
               </defs>
               <rect x={cx - 205} y={cy - 135} width={410} height={288} rx={24} fill="#ffffff" stroke="#cbd5e1" strokeWidth={2} />
               <g clipPath={`url(#${clipId})`}>
-                <circle cx={cx} cy={cy + 40} r={82} fill="#e0f2fe" opacity={0.75} />
-                <g transform={`translate(${cx + ox},${cy + oy}) rotate(${item.rot}) scale(${sc})`}>
+                <circle cx={cx} cy={cy + 48} r={78} fill="#e0f2fe" opacity={0.75} />
+                <g transform={`translate(${cx + ox * 0.85},${cy + 22 + oy * 0.85}) rotate(${item.rot}) scale(${sc * 0.85})`}>
                   <HandRig
                     hand={hp}
                     skin={idx % 2 === 0 ? FEMALE.skin : MALE.skin}
@@ -265,7 +266,8 @@ export const HandFingerShowcase: React.FC = () => {
                   />
                 </g>
               </g>
-              <CellLabel x={cx} y={cy - 96} text={item.label} sub={item.sub} />
+              <line x1={cx - 185} y1={cy - 70} x2={cx + 185} y2={cy - 70} stroke="#e2e8f0" strokeWidth={2} />
+              <CellLabel x={cx} y={cy - 102} text={item.label} sub={item.sub} />
             </g>
           );
         })}
@@ -292,9 +294,9 @@ const NEW_ACTIONS: { pose: Pose; expr: Expr; label: string; male?: boolean; fram
   { pose: 'bow', expr: 'happy', label: 'bow (Cúi chào 3/4)', male: false, frameOverride: 20 },
   { pose: 'confident', expr: 'smug', label: 'confident (Chống nạnh)', male: true },
   { pose: 'crossed', expr: 'smug', label: 'crossed (Khoanh tay)', male: false },
-  { pose: 'ok', expr: 'happy', label: 'ok (Dấu OK 👌)', male: true },
-  { pose: 'peace', expr: 'happy', label: 'peace (Chữ V ✌️)', male: false },
-  { pose: 'heart', expr: 'love', label: 'heart (Bắn tim 🫰)', male: false },
+  { pose: 'ok', expr: 'happy', label: 'ok (Dấu OK)', male: true },
+  { pose: 'peace', expr: 'happy', label: 'peace (Chữ V)', male: false },
+  { pose: 'heart', expr: 'love', label: 'heart (Bắn tim)', male: false },
   { pose: 'clap', expr: 'happy', label: 'clap (Vỗ tay)', male: false },
 ];
 
@@ -303,7 +305,7 @@ export const ActionLibraryShowcase: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ backgroundColor: '#f8fafc' }}>
-      <svg viewBox="0 0 1920 1500" width={1920} height={1500}>
+      <svg viewBox="0 0 1920 1700" width={1920} height={1700}>
         <CharacterDefs />
         <text x={960} y={54} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={36} fill="#0f172a">
           DEMO THAO TÁC CẦM NẮM VẬT PHẨM &amp; VẬN ĐỘNG CƠ THỂ 2.5D
@@ -312,11 +314,13 @@ export const ActionLibraryShowcase: React.FC = () => {
           const col = idx % 5;
           const row = Math.floor(idx / 5);
           const cx = 212 + col * 374;
-          const cy = 408 + row * 345;
+          const top = 88 + row * 400;
+          const cy = top + 375;
           const sc = item.pose === 'jump' ? 0.32 : 0.36;
           return (
             <g key={item.pose}>
-              <rect x={cx - 170} y={cy - 315} width={340} height={325} rx={22} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
+              <rect x={cx - 170} y={top} width={340} height={385} rx={22} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
+              <line x1={cx - 150} y1={top + 52} x2={cx + 150} y2={top + 52} stroke="#e2e8f0" strokeWidth={2} />
               <ellipse cx={cx} cy={cy - 22} rx={95} ry={18} fill="#bae6fd" opacity={0.45} />
               <g transform={`translate(${cx},${cy - 22}) scale(${sc}) translate(-540,-1689.6)`}>
                 <Character
@@ -335,7 +339,7 @@ export const ActionLibraryShowcase: React.FC = () => {
                   productColors={PRODUCT_COLORS}
                 />
               </g>
-              <CellLabel x={cx} y={cy - 280} text={item.label} />
+              <CellLabel x={cx} y={top + 34} text={item.label} />
             </g>
           );
         })}
@@ -375,8 +379,9 @@ export const ClassicPosesShowcase: React.FC = () => {
           return (
             <g key={item.pose}>
               <rect x={cx - 144} y={cy - 430} width={288} height={455} rx={22} fill="#ffffff" stroke="#e2e8f0" strokeWidth={2} />
-              <ellipse cx={cx} cy={cy - 34} rx={105} ry={22} fill="#bae6fd" opacity={0.55} />
-              <g transform={`translate(${cx},${cy - 38}) scale(0.46) translate(-540,-1689.6)`}>
+              <line x1={cx - 124} y1={cy - 380} x2={cx + 124} y2={cy - 380} stroke="#e2e8f0" strokeWidth={2} />
+              <ellipse cx={cx} cy={cy - 30} rx={98} ry={20} fill="#bae6fd" opacity={0.55} />
+              <g transform={`translate(${cx},${cy - 34}) scale(0.42) translate(-540,-1689.6)`}>
                 <Character
                   def={item.male ? MALE : FEMALE}
                   actor={{
@@ -393,7 +398,7 @@ export const ClassicPosesShowcase: React.FC = () => {
                   productColors={PRODUCT_COLORS}
                 />
               </g>
-              <CellLabel x={cx} y={cy - 385} text={item.pose} />
+              <CellLabel x={cx} y={cy - 396} text={item.pose} />
             </g>
           );
         })}

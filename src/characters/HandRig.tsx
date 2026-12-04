@@ -156,8 +156,9 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
   },
   ok: {
     palmSide: 'palm',
-    thumb: tj(42, 6, 10, 14, 'front'),
-    index: fj(-12, -14, -56, -78, true),
+    // Ngón cái chếch ra ngoài, ngón trỏ cong vòng xuống chạm đầu ngón cái -> lộ rõ lỗ tròn chữ O phía trên lòng bàn tay
+    thumb: tj(45, 0, 15, 30, 'front'),
+    index: fj(0, 6, -68, -88, true),
     middle: fj(6, 2, 6, 4),
     ring: fj(17, 4, 8, 5),
     pinky: fj(28, 6, 10, 6),
@@ -165,8 +166,8 @@ export const HAND_PRESETS: Record<HandPreset, HandPose> = {
   heartFinger: {
     palmSide: 'palm',
     // Hàn Quốc finger heart: ngón cái bắt chéo lên trước đốt xa ngón trỏ tạo chữ V trái tim hướng lên rõ nét
-    thumb: tj(6, 16, -24, -28, 'front'),
-    index: fj(32, 54, -12, 0),
+    thumb: tj(30, 0, 29, 39, 'front'),
+    index: fj(-25, 54, -12, 0),
     middle: FIST_MIDDLE,
     ring: FIST_RING,
     pinky: FIST_PINKY,
@@ -654,8 +655,9 @@ const solveGraspSkeleton = (
   })();
 
   const { px, py, R, wrapDepth, yTop, yStep } = cfg;
-  const farEdgeX = px - s * (R + 1.5); // Cạnh ngoài nơi 4 khớp MCP vòng từ sau ra trước
-  const nearEdgeX = px + s * (R + 1.5); // Cạnh gần nơi ngón cái vòng sang đối chiếu
+  // Khớp MCP và gốc ngón cái nằm sát mép vật phẩm (chỉ nhô ra nửa bề dày ngón) để ngón tay trông như ôm quanh thân, không thò hẳn ra ngoài
+  const farEdgeX = px - s * (R - 1.5); // Cạnh ngoài nơi 4 khớp MCP vòng từ sau ra trước
+  const nearEdgeX = px + s * (R - 1.5); // Cạnh gần nơi ngón cái vòng sang đối chiếu
 
   const buildWrappedFinger = (
     idx: number,

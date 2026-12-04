@@ -47,7 +47,7 @@ export const RemotionRoot: React.FC = () => (
       id="ActionLibraryShowcase"
       component={ActionLibraryShowcase}
       width={1920}
-      height={1500}
+      height={1700}
       fps={FPS}
       durationInFrames={150}
     />

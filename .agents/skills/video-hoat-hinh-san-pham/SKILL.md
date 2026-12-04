@@ -35,7 +35,7 @@ Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python) t�
 - **Trước / sau**: vấn đề dùng `oily: true` + `sad`/`worried`/`checkFace`; sau khi dùng sản phẩm bỏ `oily`, thêm `glow`, `happy`, `sparkle`, `ok`/`heart`/`thumbs`.
 - **Sản phẩm**: khi lời nhắc "sản phẩm này / em này" thì cảnh `studio` + `product: {mode: "hero"}` + `bubbles` + `flash`. Nhân vật cầm sản phẩm bằng `pose: "hold"`, `"give"`, `"squeeze"`, hoặc `"apply"`.
 - **Giá / ưu đãi**: `badge: "ƯU ĐÃI"`. **Cảnh cuối là CTA**: `product: {mode: "card"}` + `fx: ["cart"]` + `pose: "pointDown"` (hoặc `"point"`) + nhãn "bấm giỏ hàng" góc dưới trái (giỏ hàng TikTok nằm góc trái).
-- **Nhãn chữ** (`label`): chữ thường, 1–4 từ, đặt `y` 0.12–0.2 (phía trên). Phụ đề nằm ở `y` 0.69 nên mặt nhân vật phải ở trên 0.6 hoặc dưới 0.8.
+- **Nhãn chữ** (`label`): chữ thường, 1–4 từ, đặt `y` 0.12–0.2 (phía trên). Phụ đề nằm ở `y` 0.69 nên mặt nhân vật phải ở trên 0.6 hoặc dưới 0.8. Không dùng emoji trong `label`/`badge` (font không có emoji; code tự lọc bỏ).
 - **Camera**: luôn có `zoom` nhẹ (ví dụ `[1.0, 1.08]`), đổi chiều giữa các cảnh liền nhau; `panX` ±20–40 cho cảnh rộng.
 - **Nhân vật**: khai báo một lần trong `characters` và dùng lại; tối đa 2–3 nhân vật một cảnh. Vị trí `x` 0.25–0.75, `y` 0.86–0.9 cho cảnh rộng; closeup dùng `y: 1.2, scale: 2.3, enter: "none"`.
 - Chỉ dùng `talking: true` khi nhân vật đang nói trong truyện (nhép miệng theo voice); lời dẫn ngoài khung thì để mặc định.

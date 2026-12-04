@@ -7,7 +7,7 @@ import { Character, CharacterDefs } from './characters/Character';
 import { FxLayer } from './fx/Fx';
 import { SCENES, SceneDefs } from './scenes/Scenes';
 import type { Shot, Spec, Timeline, VideoProps, Word } from './types';
-import { H, W, ease } from './util';
+import { H, W, ease, noEmoji } from './util';
 
 // ---------- font tiếng Việt (Be Vietnam Pro, SIL OFL) ----------
 const FONT_FILES: [string, string, string][] = [];
@@ -34,7 +34,7 @@ export const FONT = 'BVP-Vi, BVP-Latin, sans-serif';
 
 // ---------- nhãn chữ trỏ vào đối tượng (giống video gốc) ----------
 const LabelView: React.FC<{ shot: Shot; f: number }> = ({ shot, f }) => {
-  const l = shot.label!;
+  const l = { ...shot.label!, text: noEmoji(shot.label!.text) };
   const p = interpolate(f, [2, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const half = Math.min(W / 2 - 40, l.text.length * 84 * 0.29);
   const x = Math.min(W - 40 - half, Math.max(40 + half, l.x * W)), y = l.y * H;
@@ -120,7 +120,7 @@ const ShotView: React.FC<{ shot: Shot; from: number; props: VideoProps; index: n
           <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#vignetteGrad)" opacity={shot.scene === 'closeup' ? 0 : 0.8} />
           <FxLayer fx={shot.fx ?? []} f={f} n={n} seed={index * 13} />
           {shot.label && <LabelView shot={shot} f={f} />}
-          {shot.badge && <Badge text={shot.badge} f={f} />}
+          {shot.badge && <Badge text={noEmoji(shot.badge)} f={f} />}
         </g>
       </svg>
     </AbsoluteFill>
