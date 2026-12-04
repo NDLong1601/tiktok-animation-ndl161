@@ -2,6 +2,276 @@ import type { PartialRigOverride } from './characters/rigTypes';
 
 export type BodyType = 'female' | 'male' | 'child';
 
+export type ArtStyle =
+  | 'webtoon'
+  | 'anime'
+  | 'pastel'
+  | 'pop'
+  | 'storybook'
+  | 'sleek'
+  | 'idolGlow'
+  | 'cozyCream'
+  | 'freshMint'
+  | 'vividComic'
+  | 'sunsetPeach'
+  | 'luxuryChic';
+
+export type BodyBuild =
+  | 'femalePetite'
+  | 'femaleShort'
+  | 'femaleBalanced'
+  | 'femaleTall'
+  | 'femaleModelTall'
+  | 'femaleSkinny'
+  | 'femaleSlim'
+  | 'femaleHourglass'
+  | 'femaleCurvy'
+  | 'femalePear'
+  | 'femaleChubby'
+  | 'femalePlus'
+  | 'femaleFit'
+  | 'femaleAthletic'
+  | 'maleShort'
+  | 'maleCompact'
+  | 'maleBalanced'
+  | 'maleTall'
+  | 'maleGiant'
+  | 'maleSkinny'
+  | 'maleLean'
+  | 'maleFit'
+  | 'maleAthletic'
+  | 'maleMuscular'
+  | 'maleBodybuilder'
+  | 'maleChubby'
+  | 'maleDadBod'
+  | 'childToddler'
+  | 'childBalanced'
+  | 'teenGrowing';
+
+export type FaceStyle =
+  | 'vlineSoft'
+  | 'ovalClassic'
+  | 'babyRound'
+  | 'heartSweet'
+  | 'chubbyBun'
+  | 'slimModel'
+  | 'koreanIdol'
+  | 'dimpleSweet'
+  | 'freckleSun'
+  | 'moleUnderEye'
+  | 'moleCheek'
+  | 'moleLip'
+  | 'dollRosy'
+  | 'diamondChic'
+  | 'pearGentle'
+  | 'petiteCute'
+  | 'sharpJaw'
+  | 'squareHero'
+  | 'athleticCut'
+  | 'boyishFresh'
+  | 'gauntHollow'
+  | 'plumpRound'
+  | 'gentleExpert'
+  | 'stubbleCool'
+  | 'goateeNeat'
+  | 'mustacheRetro'
+  | 'fullBeardWarm'
+  | 'angularCool'
+  | 'childPudgy'
+  | 'sunBlushBand';
+
+export type EyeStyle =
+  | 'sparkleBig'
+  | 'almondClarity'
+  | 'catWing'
+  | 'puppyDroop'
+  | 'koreanMonolid'
+  | 'idolStarry'
+  | 'crescentWarm'
+  | 'foxSlant'
+  | 'doeInnocent'
+  | 'phoenixNoble'
+  | 'thickLashGlam'
+  | 'wispyDoll'
+  | 'cleanBoy'
+  | 'sharpCool'
+  | 'gentlemanWarm'
+  | 'sportyFierce'
+  | 'sleepySoft'
+  | 'energeticWide'
+  | 'heartShine'
+  | 'amberJewel'
+  | 'oceanCrystal'
+  | 'emeraldMist'
+  | 'violetDream'
+  | 'babyButton'
+  | 'wiseExpert'
+  | 'smokyChic'
+  | 'glassGradient'
+  | 'softPastelEye'
+  | 'boldPopEye'
+  | 'goldenRing';
+
+export type HairStyle =
+  | 'long'
+  | 'longWavy'
+  | 'himeCut'
+  | 'bob'
+  | 'wolfCut'
+  | 'pixieChic'
+  | 'bun'
+  | 'lowBun'
+  | 'spaceBuns'
+  | 'highPonytail'
+  | 'sidePonytail'
+  | 'twinTails'
+  | 'twinBraids'
+  | 'sideBraid'
+  | 'halfUpRibbon'
+  | 'curlyCloud'
+  | 'shoulderFlip'
+  | 'longSidePart'
+  | 'short'
+  | 'commaHair'
+  | 'undercutQuiff'
+  | 'sideSweptMale'
+  | 'spiky'
+  | 'curlyPermMale'
+  | 'pompadour'
+  | 'buzzFade'
+  | 'manBun'
+  | 'middlePartCurtain'
+  | 'mushroomBowl'
+  | 'ahogeFluffy';
+
+export type TopStyle =
+  | 'tshirtCrew'
+  | 'tshirtGraphic'
+  | 'tshirtRinger'
+  | 'poloShirt'
+  | 'buttonShirt'
+  | 'officeTie'
+  | 'blouseBow'
+  | 'sailorCollar'
+  | 'hoodie'
+  | 'zipHoodie'
+  | 'sweaterVest'
+  | 'cardigan'
+  | 'blazerOffice'
+  | 'doctorCoat'
+  | 'varsityJacket'
+  | 'denimJacket'
+  | 'turtleneck'
+  | 'vneckKnit'
+  | 'offShoulder'
+  | 'squareNeckPuff'
+  | 'cropTee'
+  | 'tankSport'
+  | 'jerseySport'
+  | 'stripedBreton'
+  | 'overallsTop'
+  | 'pajamaTop'
+  | 'spaWrap'
+  | 'traditionalStand'
+  | 'peplumWaist'
+  | 'apronHome';
+
+export type BottomStyle =
+  | 'pleatedSkirt'
+  | 'alineSkirt'
+  | 'pencilSkirt'
+  | 'tieredRuffleSkirt'
+  | 'denimSkirt'
+  | 'plaidSkirt'
+  | 'tennisSkirt'
+  | 'midiSkirt'
+  | 'wrapSkirt'
+  | 'overallSkirt'
+  | 'straightPants'
+  | 'slimJeans'
+  | 'cuffedJeans'
+  | 'wideLegPants'
+  | 'cargoPants'
+  | 'joggerTrack'
+  | 'chinosBelt'
+  | 'tailoredSlacks'
+  | 'denimShorts'
+  | 'sportShorts'
+  | 'tailoredShorts'
+  | 'leggingsYoga'
+  | 'flaredPants'
+  | 'pajamaPants'
+  | 'capriCropped'
+  | 'overallBibPants'
+  | 'sweatpantsCozy'
+  | 'stripedSlacks'
+  | 'kidBloomers'
+  | 'culottes';
+
+export type AccessoryStyle =
+  | 'none'
+  | 'roundGlasses'
+  | 'squareGlasses'
+  | 'halfRimGlasses'
+  | 'catEyeGlasses'
+  | 'tintedSunglasses'
+  | 'pearlEarrings'
+  | 'hoopEarrings'
+  | 'starDropEarrings'
+  | 'hairClipDuo'
+  | 'silkHeadband'
+  | 'spaHeadband'
+  | 'hairBowTop'
+  | 'baseballCap'
+  | 'beretHat'
+  | 'beanieHat'
+  | 'sunHat'
+  | 'neckHeadphones'
+  | 'chokerRibbon'
+  | 'pendantNecklace'
+  | 'pearlNecklace'
+  | 'silkScarf'
+  | 'stethoscope'
+  | 'nameBadge'
+  | 'crossbodyStrap'
+  | 'backpackStraps'
+  | 'bandaidCheek'
+  | 'flowerClip'
+  | 'sportSweatband'
+  | 'earbudsWireless';
+
+export type ShoeStyle =
+  | 'sneakerClassic'
+  | 'chunkyDadShoe'
+  | 'canvasHighTop'
+  | 'sportRunner'
+  | 'maryJane'
+  | 'balletFlat'
+  | 'loaferPenny'
+  | 'oxfordFormal'
+  | 'chelseaBoot'
+  | 'combatBoot'
+  | 'ankleBootHeel'
+  | 'kittenHeel'
+  | 'platformShoes'
+  | 'strapSandal'
+  | 'sportSandal'
+  | 'slideSlipper'
+  | 'bunnySlipper'
+  | 'clogCrocs'
+  | 'boatShoe'
+  | 'retroStripeSneaker'
+  | 'velcroKidShoe'
+  | 'rainBoot'
+  | 'espadrille'
+  | 'moccasin'
+  | 'basketballHigh'
+  | 'tennisCourt'
+  | 'socksAndLoafer'
+  | 'ribbonPump'
+  | 'slipOnCanvas'
+  | 'trailSneaker';
+
 export type Pose =
   | 'idle' | 'wave' | 'point' | 'hold' | 'give' | 'shy' | 'wash'
   | 'thumbs' | 'cheer' | 'think' | 'sad' | 'present'
@@ -28,18 +298,52 @@ export type Fx =
 
 export type CharDef = {
   gender: 'female' | 'male';
-  /** Loại khung xương giải phẫu: 'female' (nữ), 'male' (nam), 'child' (trẻ em). Mặc định lấy theo gender */
+  /** Loại khung xương gốc: 'female' (nữ), 'male' (nam), 'child' (trẻ em). Mặc định suy từ bodyBuild hoặc gender */
   bodyType?: BodyType;
+  /** Dáng người chi tiết (30 loại: thấp, cao, gầy, béo, cơ bắp, đồng hồ cát, bụng bia, trẻ em, thiếu niên...) */
+  bodyBuild?: BodyBuild;
+  /** Tinh chỉnh chiều cao giải phẫu thực (-0.25..+0.30, kéo dài xương chân/thân mà đầu giữ tỉ lệ tự nhiên) */
+  heightMod?: number;
+  /** Tinh chỉnh độ mập/gầy (-0.35..+0.55) */
+  weightMod?: number;
+  /** Tinh chỉnh độ cơ bắp (0..1) */
+  muscleMod?: number;
+  /** Phong cách nét vẽ & ánh sáng nhân vật */
+  artStyle?: ArtStyle;
   skin: string;
-  hair: 'long' | 'short' | 'bun' | 'spiky' | 'bob';
+  /** Kiểu khuôn mặt & đặc điểm nhận diện (30 loại) */
+  faceStyle?: FaceStyle;
+  /** Kiểu đôi mắt & dáng lông mày (30 loại) */
+  eyeStyle?: EyeStyle;
+  /** Kiểu tóc (30 loại, tương thích ngược long/short/bun/spiky/bob) */
+  hair: HairStyle;
   hairColor: string;
+  /** Điểm nhấn màu tóc phụ / highlight ombre */
+  hairHighlight?: string;
+  /** Màu áo chính */
   shirt: string;
+  /** Màu phối phụ của áo (cổ áo, cà vạt, áo trong, viền tay...) */
+  shirtAccent?: string;
+  /** Kiểu trang phục thân trên (30 loại) */
+  topStyle?: TopStyle;
+  /** Màu quần / chân váy */
   pants?: string;
+  /** Kiểu quần / chân váy chi tiết (30 loại) */
+  bottomStyle?: BottomStyle;
+  /** Tương thích ngược: female mặc định váy, male mặc định quần */
+  bottom?: 'skirt' | 'pants';
+  /** Phụ kiện điểm nhấn (30 loại: kính, mũ, hoa tai, dây chuyền, ống nghe bác sĩ, băng đô...) */
+  accessory?: AccessoryStyle;
+  /** Màu phụ kiện tuỳ chọn */
+  accessoryColor?: string;
+  /** Tương thích ngược: bật kính nhanh */
   glasses?: boolean;
   eyeColor?: string;
-  /** female mặc định váy, male mặc định quần */
-  bottom?: 'skirt' | 'pants';
+  lipColor?: string;
+  /** Màu giày chính */
   shoes?: string;
+  /** Kiểu giày dép chi tiết (30 loại) */
+  shoeStyle?: ShoeStyle;
 };
 
 export type Actor = {
@@ -50,6 +354,12 @@ export type Actor = {
   scale?: number;
   pose?: Pose;
   expr?: Expr;
+  /** Ghi đè dáng người ngay trong cảnh (vd: cảnh 1 'maleShort', cảnh 2 'maleTall') */
+  build?: BodyBuild;
+  /** Biến đổi mượt mà từ dáng người morphFrom sang build trong suốt cảnh (vd: cao dần / giảm cân dần!) */
+  morphFrom?: BodyBuild;
+  /** Ghi đè hệ số chiều cao giải phẫu riêng cho cảnh này (-0.25..+0.30) */
+  heightMod?: number;
   /** tuỳ biến dáng bàn tay 5 ngón trái / phải */
   handL?: HandPreset;
   handR?: HandPreset;
@@ -93,6 +403,8 @@ export type Shot = {
 
 export type Spec = {
   title?: string;
+  /** Phong cách nét vẽ & bảng màu chung cho video (mỗi video dùng 1 phong cách riêng) */
+  visualStyle?: ArtStyle;
   productImage?: string;
   /** màu thân và màu nhấn của sản phẩm vẽ trong tay nhân vật */
   productColors?: [string, string];

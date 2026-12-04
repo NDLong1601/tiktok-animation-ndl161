@@ -113,7 +113,18 @@ const ShotView: React.FC<{ shot: Shot; from: number; props: VideoProps; index: n
           {layer(1, (shot.actors ?? []).map((a, i) => {
             const def = spec.characters[a.id];
             if (!def) return null;
-            return <Character key={a.id + i} def={def} actor={a} f={f} env={env} productColors={spec.productColors} />;
+            return (
+              <Character
+                key={a.id + i}
+                def={def}
+                actor={a}
+                f={f}
+                env={env}
+                productColors={spec.productColors}
+                shotFrames={n}
+                visualStyle={spec.visualStyle}
+              />
+            );
           }))}
           {layer(1.25, <S.fg f={f} tint={shot.tint} />)}
           <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#warmTop)" />

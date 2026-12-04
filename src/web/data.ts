@@ -171,35 +171,377 @@ export const FX_CATALOG: { id: Fx; label: string }[] = [
   { id: 'flash', label: '⚡ Lóe sáng' },
 ];
 
+export interface LineupScenario {
+  id: string;
+  titleVi: string;
+  descVi: string;
+  showRuler?: boolean;
+  members: {
+    label: string;
+    subLabel: string;
+    def: CharDef;
+    pose: Pose;
+    expr: Expr;
+    morphFrom?: CharDef['bodyBuild'];
+  }[];
+}
+
+export const BODY_SCENARIO_LINEUPS: LineupScenario[] = [
+  {
+    id: 'height-male',
+    titleVi: '📏 Kịch bản Tăng Chiều Cao Nam (Thấp -> Cao dần -> Đang vươn cao)',
+    descVi: 'Đầu giữ tỉ lệ tự nhiên, xương đùi/cẳng chân/thân dài dần trên cùng mặt sàn + cột cuối biểu diễn biến đổi cao dần trực tiếp!',
+    showRuler: true,
+    members: [
+      {
+        label: 'Bé 8 tuổi',
+        subLabel: 'childBalanced',
+        pose: 'drink',
+        expr: 'happy',
+        def: {
+          gender: 'male', bodyType: 'child', bodyBuild: 'childBalanced', artStyle: 'vividComic',
+          skin: '#fbd5bd', faceStyle: 'childPudgy', eyeStyle: 'babyButton', hair: 'mushroomBowl', hairColor: '#34221b',
+          topStyle: 'overallsTop', shirt: '#ff9f1c', shirtAccent: '#ffffff', bottomStyle: 'denimShorts', pants: '#2563eb',
+          accessory: 'bandaidCheek', shoeStyle: 'velcroKidShoe', shoes: '#ef4444',
+        },
+      },
+      {
+        label: 'Dậy thì (~1m50)',
+        subLabel: 'teenGrowing',
+        pose: 'idle',
+        expr: 'worried',
+        def: {
+          gender: 'male', bodyType: 'child', bodyBuild: 'teenGrowing', artStyle: 'vividComic',
+          skin: '#fbd5bd', faceStyle: 'boyishFresh', eyeStyle: 'cleanBoy', hair: 'ahogeFluffy', hairColor: '#34221b',
+          topStyle: 'tshirtRinger', shirt: '#38bdf8', shirtAccent: '#ffffff', bottomStyle: 'sportShorts', pants: '#1e3a8a',
+          accessory: 'backpackStraps', shoeStyle: 'sneakerClassic', shoes: '#0284c7',
+        },
+      },
+      {
+        label: 'Nam Thấp (~1m58)',
+        subLabel: 'maleShort',
+        pose: 'shrug',
+        expr: 'sad',
+        def: {
+          gender: 'male', bodyBuild: 'maleShort', artStyle: 'webtoon',
+          skin: '#f6cbae', faceStyle: 'boyishFresh', eyeStyle: 'almondClarity', hair: 'commaHair', hairColor: '#231b24',
+          topStyle: 'jerseySport', shirt: '#f97316', shirtAccent: '#ffffff', bottomStyle: 'sportShorts', pants: '#1e293b',
+          accessory: 'sportSweatband', shoeStyle: 'basketballHigh', shoes: '#ea580c',
+        },
+      },
+      {
+        label: 'Cao Ráo (~1m82)',
+        subLabel: 'maleTall',
+        pose: 'thumbs',
+        expr: 'happy',
+        def: {
+          gender: 'male', bodyBuild: 'maleTall', artStyle: 'webtoon',
+          skin: '#f6cbae', faceStyle: 'koreanIdol', eyeStyle: 'gentlemanWarm', hair: 'commaHair', hairColor: '#231b24',
+          topStyle: 'jerseySport', shirt: '#f97316', shirtAccent: '#ffffff', bottomStyle: 'sportShorts', pants: '#1e293b',
+          accessory: 'none', shoeStyle: 'basketballHigh', shoes: '#ea580c',
+        },
+      },
+      {
+        label: '⚡ Biến đổi Cao 1m92',
+        subLabel: 'morph: Short -> Giant',
+        pose: 'celebrate',
+        expr: 'happy',
+        morphFrom: 'maleShort',
+        def: {
+          gender: 'male', bodyBuild: 'maleGiant', artStyle: 'anime',
+          skin: '#f6cbae', faceStyle: 'sharpJaw', eyeStyle: 'sportyFierce', hair: 'undercutQuiff', hairColor: '#231b24',
+          topStyle: 'varsityJacket', shirt: '#2563eb', shirtAccent: '#ffffff', bottomStyle: 'joggerTrack', pants: '#0f172a',
+          accessory: 'neckHeadphones', shoeStyle: 'basketballHigh', shoes: '#2563eb',
+        },
+      },
+    ],
+  },
+  {
+    id: 'weight-female',
+    titleVi: '🔥 Kịch bản Giảm Cân & Độ Dáng Nữ (Béo tròn -> Mũm mĩm -> Đồng hồ cát -> Thon gọn)',
+    descVi: 'Thay đổi chân thực độ phồng bụng, má bánh bao, bắp tay, đùi và vòng eo con kiến trên cùng nhân vật!',
+    showRuler: false,
+    members: [
+      {
+        label: 'Trước: Béo tròn',
+        subLabel: 'femalePlus',
+        pose: 'checkFace',
+        expr: 'worried',
+        def: {
+          gender: 'female', bodyBuild: 'femalePlus', artStyle: 'pastel',
+          skin: '#ffe3d3', faceStyle: 'plumpRound', eyeStyle: 'puppyDroop', hair: 'bun', hairColor: '#523426',
+          topStyle: 'tshirtCrew', shirt: '#fb7185', shirtAccent: '#fff0f3', bottomStyle: 'sweatpantsCozy', pants: '#475569',
+          accessory: 'spaHeadband', shoeStyle: 'slideSlipper', shoes: '#f472b6',
+        },
+      },
+      {
+        label: 'Mũm mĩm dễ thương',
+        subLabel: 'femaleChubby',
+        pose: 'drink',
+        expr: 'happy',
+        def: {
+          gender: 'female', bodyBuild: 'femaleChubby', artStyle: 'pastel',
+          skin: '#ffe3d3', faceStyle: 'chubbyBun', eyeStyle: 'sparkleBig', hair: 'highPonytail', hairColor: '#523426',
+          topStyle: 'hoodie', shirt: '#f472b6', shirtAccent: '#ffffff', bottomStyle: 'leggingsYoga', pants: '#334155',
+          accessory: 'sportSweatband', shoeStyle: 'sportRunner', shoes: '#ec4899',
+        },
+      },
+      {
+        label: 'Đồng hồ cát',
+        subLabel: 'femaleHourglass',
+        pose: 'confident',
+        expr: 'smug',
+        def: {
+          gender: 'female', bodyBuild: 'femaleHourglass', artStyle: 'idolGlow',
+          skin: '#ffe3d3', faceStyle: 'vlineSoft', eyeStyle: 'catWing', hair: 'longWavy', hairColor: '#523426',
+          topStyle: 'cropTee', shirt: '#e11d48', shirtAccent: '#ffe4e6', bottomStyle: 'flaredPants', pants: '#1e293b',
+          accessory: 'hoopEarrings', shoeStyle: 'platformShoes', shoes: '#e11d48',
+        },
+      },
+      {
+        label: 'Siêu mẫu 1m78',
+        subLabel: 'femaleModelTall',
+        pose: 'peace',
+        expr: 'love',
+        def: {
+          gender: 'female', bodyBuild: 'femaleModelTall', artStyle: 'luxuryChic',
+          skin: '#ffe3d3', faceStyle: 'slimModel', eyeStyle: 'foxSlant', hair: 'himeCut', hairColor: '#231b24',
+          topStyle: 'offShoulder', shirt: '#7c3aed', shirtAccent: '#ede9fe', bottomStyle: 'pleatedSkirt', pants: '#1e1b4b',
+          accessory: 'chokerRibbon', shoeStyle: 'ankleBootHeel', shoes: '#4c1d95',
+        },
+      },
+      {
+        label: '⚡ Đang thon gọn dần',
+        subLabel: 'morph: Plus -> Fit',
+        pose: 'cheer',
+        expr: 'happy',
+        morphFrom: 'femalePlus',
+        def: {
+          gender: 'female', bodyBuild: 'femaleFit', artStyle: 'idolGlow',
+          skin: '#ffe3d3', faceStyle: 'koreanIdol', eyeStyle: 'idolStarry', hair: 'highPonytail', hairColor: '#73482f',
+          topStyle: 'tankSport', shirt: '#ec4899', shirtAccent: '#fbcfe8', bottomStyle: 'leggingsYoga', pants: '#1e293b',
+          accessory: 'earbudsWireless', shoeStyle: 'chunkyDadShoe', shoes: '#f43f5e',
+        },
+      },
+    ],
+  },
+  {
+    id: 'muscle-male',
+    titleVi: '💪 Kịch bản Tăng Cân · Giảm Bụng Bia · Tăng Cơ Nam (Gầy -> Bụng bia -> Cơ bắp -> Lực sĩ)',
+    descVi: 'Phù hợp sản phẩm Whey Protein, Gym, Ngũ cốc tăng cân, Giải độc gan / Giảm mỡ nội tạng nam giới!',
+    showRuler: false,
+    members: [
+      {
+        label: 'Gầy khẳng khiu',
+        subLabel: 'maleSkinny',
+        pose: 'tired',
+        expr: 'sad',
+        def: {
+          gender: 'male', bodyBuild: 'maleSkinny', artStyle: 'storybook',
+          skin: '#f6cbae', faceStyle: 'gauntHollow', eyeStyle: 'sleepySoft', hair: 'middlePartCurtain', hairColor: '#34221b',
+          topStyle: 'tankSport', shirt: '#94a3b8', shirtAccent: '#ffffff', bottomStyle: 'denimShorts', pants: '#334155',
+          accessory: 'roundGlasses', shoeStyle: 'slipOnCanvas', shoes: '#475569',
+        },
+      },
+      {
+        label: 'Bụng bia công sở',
+        subLabel: 'maleDadBod',
+        pose: 'shrug',
+        expr: 'worried',
+        def: {
+          gender: 'male', bodyBuild: 'maleDadBod', artStyle: 'sleek',
+          skin: '#f1be9b', faceStyle: 'mustacheRetro', eyeStyle: 'wiseExpert', hair: 'sideSweptMale', hairColor: '#231b24',
+          topStyle: 'officeTie', shirt: '#e0f2fe', shirtAccent: '#dc2626', bottomStyle: 'chinosBelt', pants: '#334155',
+          accessory: 'halfRimGlasses', shoeStyle: 'oxfordFormal', shoes: '#1e293b',
+        },
+      },
+      {
+        label: 'Thể thao vai chữ V',
+        subLabel: 'maleAthletic',
+        pose: 'hold',
+        expr: 'happy',
+        def: {
+          gender: 'male', bodyBuild: 'maleAthletic', artStyle: 'webtoon',
+          skin: '#f1be9b', faceStyle: 'athleticCut', eyeStyle: 'cleanBoy', hair: 'short', hairColor: '#231b24',
+          topStyle: 'poloShirt', shirt: '#0d9488', shirtAccent: '#ccfbf1', bottomStyle: 'tailoredShorts', pants: '#1e293b',
+          accessory: 'none', shoeStyle: 'retroStripeSneaker', shoes: '#0f766e',
+        },
+      },
+      {
+        label: 'Cơ bắp lực lưỡng',
+        subLabel: 'maleMuscular',
+        pose: 'confident',
+        expr: 'smug',
+        def: {
+          gender: 'male', bodyBuild: 'maleMuscular', artStyle: 'pop',
+          skin: '#e7ae86', faceStyle: 'stubbleCool', eyeStyle: 'sportyFierce', hair: 'buzzFade', hairColor: '#231b24',
+          topStyle: 'tankSport', shirt: '#ef4444', shirtAccent: '#fef2f2', bottomStyle: 'sportShorts', pants: '#18181b',
+          accessory: 'sportSweatband', shoeStyle: 'sportRunner', shoes: '#dc2626',
+        },
+      },
+      {
+        label: 'Lực sĩ Thể hình',
+        subLabel: 'maleBodybuilder',
+        pose: 'celebrate',
+        expr: 'happy',
+        def: {
+          gender: 'male', bodyBuild: 'maleBodybuilder', artStyle: 'pop',
+          skin: '#d8986e', faceStyle: 'squareHero', eyeStyle: 'boldPopEye', hair: 'undercutQuiff', hairColor: '#231b24',
+          topStyle: 'tankSport', shirt: '#f59e0b', shirtAccent: '#ffffff', bottomStyle: 'sportShorts', pants: '#1e293b',
+          accessory: 'earbudsWireless', shoeStyle: 'trailSneaker', shoes: '#d97706',
+        },
+      },
+    ],
+  },
+  {
+    id: 'multi-video-styles',
+    titleVi: '🎬 5 Phong Cách Nhân Vật Khác Nhau Giữa Các Video (Không bao giờ trùng lặp)',
+    descVi: 'Mỗi video dùng 1 phong cách nét vẽ + mặt + tóc + trang phục + phụ kiện hoàn toàn riêng biệt!',
+    showRuler: false,
+    members: [
+      {
+        label: 'Video 1: Bác sĩ Y khoa',
+        subLabel: 'freshMint · doctorCoat',
+        pose: 'takePill',
+        expr: 'happy',
+        def: {
+          gender: 'female', bodyBuild: 'femaleTall', artStyle: 'freshMint',
+          skin: '#fbd5bd', faceStyle: 'gentleExpert', eyeStyle: 'wiseExpert', hair: 'lowBun', hairColor: '#231b24',
+          topStyle: 'doctorCoat', shirt: '#0ea5e9', shirtAccent: '#0284c7', bottomStyle: 'pencilSkirt', pants: '#1e293b',
+          accessory: 'stethoscope', shoeStyle: 'kittenHeel', shoes: '#334155',
+        },
+      },
+      {
+        label: 'Video 2: Beauty Idol',
+        subLabel: 'idolGlow · offShoulder',
+        pose: 'applyLip',
+        expr: 'love',
+        def: {
+          gender: 'female', bodyBuild: 'femaleSlim', artStyle: 'idolGlow',
+          skin: '#ffe3d3', faceStyle: 'moleUnderEye', eyeStyle: 'idolStarry', hair: 'longSidePart', hairColor: '#8c4a38', hairHighlight: '#f0b87a',
+          topStyle: 'offShoulder', shirt: '#fb7185', shirtAccent: '#fff1f2', bottomStyle: 'tieredRuffleSkirt', pants: '#fda4af',
+          accessory: 'starDropEarrings', shoeStyle: 'maryJane', shoes: '#e11d48',
+        },
+      },
+      {
+        label: 'Video 3: Nam Hàn Quốc',
+        subLabel: 'cozyCream · sweaterVest',
+        pose: 'readBook',
+        expr: 'happy',
+        def: {
+          gender: 'male', bodyBuild: 'maleLean', artStyle: 'cozyCream',
+          skin: '#fbd5bd', faceStyle: 'koreanIdol', eyeStyle: 'koreanMonolid', hair: 'commaHair', hairColor: '#523426',
+          topStyle: 'sweaterVest', shirt: '#b45309', shirtAccent: '#ffffff', bottomStyle: 'cuffedJeans', pants: '#1e3a8a',
+          accessory: 'roundGlasses', shoeStyle: 'loaferPenny', shoes: '#451a03',
+        },
+      },
+      {
+        label: 'Video 4: GenZ Street',
+        subLabel: 'anime · wolfCut',
+        pose: 'phone',
+        expr: 'smug',
+        def: {
+          gender: 'female', bodyBuild: 'femalePetite', artStyle: 'anime',
+          skin: '#f6cbae', faceStyle: 'sunBlushBand', eyeStyle: 'catWing', hair: 'wolfCut', hairColor: '#4a3b59', hairHighlight: '#c084fc',
+          topStyle: 'zipHoodie', shirt: '#7c3aed', shirtAccent: '#fde047', bottomStyle: 'cargoPants', pants: '#334155',
+          accessory: 'neckHeadphones', shoeStyle: 'combatBoot', shoes: '#1e1b4b',
+        },
+      },
+      {
+        label: 'Video 5: Bé Mầm Non',
+        subLabel: 'vividComic · spaceBuns',
+        pose: 'heart',
+        expr: 'love',
+        def: {
+          gender: 'female', bodyType: 'child', bodyBuild: 'childToddler', artStyle: 'vividComic',
+          skin: '#ffe3d3', faceStyle: 'childPudgy', eyeStyle: 'babyButton', hair: 'spaceBuns', hairColor: '#34221b',
+          topStyle: 'sailorCollar', shirt: '#fef08a', shirtAccent: '#2563eb', bottomStyle: 'pleatedSkirt', pants: '#2563eb',
+          accessory: 'flowerClip', shoeStyle: 'velcroKidShoe', shoes: '#f43f5e',
+        },
+      },
+    ],
+  },
+];
+
 export const CHAR_PRESETS: { id: string; label: string; def: CharDef }[] = [
   {
-    id: 'nu-toc-dai',
-    label: '👩 Nữ trưởng thành (Tóc dài)',
-    def: { gender: 'female', bodyType: 'female', skin: '#f6cfae', hair: 'long', hairColor: '#3a2418', shirt: '#ff8fab', pants: '#4a5a86', bottom: 'skirt', shoes: '#e85d5d' },
+    id: 'nu-idol-han',
+    label: '👩 Nữ Idol Hàn Quốc (Tóc xoăn sóng · Áo nơ)',
+    def: {
+      gender: 'female', bodyType: 'female', bodyBuild: 'femaleBalanced', artStyle: 'idolGlow',
+      skin: '#ffe3d3', faceStyle: 'vlineSoft', eyeStyle: 'sparkleBig', hair: 'longWavy', hairColor: '#523426', hairHighlight: '#b07451',
+      topStyle: 'blouseBow', shirt: '#ff758f', shirtAccent: '#fff0f3', bottomStyle: 'pleatedSkirt', pants: '#3d4f7c',
+      accessory: 'pearlEarrings', shoeStyle: 'maryJane', shoes: '#e11d48',
+    },
   },
   {
-    id: 'nam-toc-nhon',
-    label: '👨 Nam trưởng thành (Vai chữ V)',
-    def: { gender: 'male', bodyType: 'male', skin: '#efc29c', hair: 'spiky', hairColor: '#1f1a17', shirt: '#5aa9e6', pants: '#2f3b52', bottom: 'pants', shoes: '#e85d5d' },
+    id: 'nam-soai-ca',
+    label: '👨 Nam Soái Ca (Vai chữ V · Áo khoác Varsity)',
+    def: {
+      gender: 'male', bodyType: 'male', bodyBuild: 'maleTall', artStyle: 'webtoon',
+      skin: '#f6cbae', faceStyle: 'sharpJaw', eyeStyle: 'cleanBoy', hair: 'commaHair', hairColor: '#231b24', hairHighlight: '#564359',
+      topStyle: 'varsityJacket', shirt: '#2563eb', shirtAccent: '#ffffff', bottomStyle: 'cuffedJeans', pants: '#1e293b',
+      accessory: 'none', shoeStyle: 'retroStripeSneaker', shoes: '#2563eb',
+    },
   },
   {
-    id: 'be-gai',
-    label: '👧 Trẻ em — Bé gái (Tóc búi đôi)',
-    def: { gender: 'female', bodyType: 'child', skin: '#f8d8be', hair: 'bun', hairColor: '#3a2418', shirt: '#fbbf24', pants: '#f472b6', bottom: 'skirt', shoes: '#fb7185' },
+    id: 'be-gai-na-tra',
+    label: '👧 Bé Gái Búi Đôi (Cổ thủy thủ · Nơ xinh)',
+    def: {
+      gender: 'female', bodyType: 'child', bodyBuild: 'childBalanced', artStyle: 'vividComic',
+      skin: '#ffe3d3', faceStyle: 'childPudgy', eyeStyle: 'babyButton', hair: 'spaceBuns', hairColor: '#3a2418',
+      topStyle: 'sailorCollar', shirt: '#fde047', shirtAccent: '#ec4899', bottomStyle: 'pleatedSkirt', pants: '#ec4899',
+      accessory: 'hairClipDuo', shoeStyle: 'velcroKidShoe', shoes: '#f43f5e',
+    },
   },
   {
-    id: 'be-trai',
-    label: '👦 Trẻ em — Bé trai (Năng động)',
-    def: { gender: 'male', bodyType: 'child', skin: '#f4cba8', hair: 'short', hairColor: '#2d1e16', shirt: '#34d399', pants: '#3b82f6', bottom: 'pants', shoes: '#f59e0b' },
+    id: 'be-trai-nang-dong',
+    label: '👦 Bé Trai Năng Động (Đầu nấm · Quần yếm)',
+    def: {
+      gender: 'male', bodyType: 'child', bodyBuild: 'childBalanced', artStyle: 'vividComic',
+      skin: '#fbd5bd', faceStyle: 'freckleSun', eyeStyle: 'energeticWide', hair: 'ahogeFluffy', hairColor: '#2d1e16',
+      topStyle: 'overallsTop', shirt: '#34d399', shirtAccent: '#ffffff', bottomStyle: 'denimShorts', pants: '#2563eb',
+      accessory: 'bandaidCheek', shoeStyle: 'velcroKidShoe', shoes: '#f59e0b',
+    },
   },
   {
-    id: 'nu-bui-kinh',
-    label: '👩‍⚕️ Nữ tóc búi + Kính',
-    def: { gender: 'female', bodyType: 'female', skin: '#f7d5b8', hair: 'bun', hairColor: '#2d1c16', shirt: '#7c6cf0', pants: '#3b4b75', bottom: 'skirt', glasses: true, shoes: '#f472b6' },
+    id: 'bac-si-nu',
+    label: '👩‍⚕️ Nữ Bác Sĩ / Dược Sĩ (Blouse trắng + Ống nghe)',
+    def: {
+      gender: 'female', bodyType: 'female', bodyBuild: 'femaleTall', artStyle: 'freshMint',
+      skin: '#fbd5bd', faceStyle: 'gentleExpert', eyeStyle: 'wiseExpert', hair: 'lowBun', hairColor: '#231b24',
+      topStyle: 'doctorCoat', shirt: '#38bdf8', shirtAccent: '#0284c7', bottomStyle: 'straightPants', pants: '#334155',
+      accessory: 'stethoscope', shoeStyle: 'loaferPenny', shoes: '#0284c7',
+    },
   },
   {
-    id: 'nam-toc-ngan',
-    label: '🧑 Nam tóc ngắn lịch sự',
-    def: { gender: 'male', bodyType: 'male', skin: '#f3c9a5', hair: 'short', hairColor: '#4a3122', shirt: '#2a9d8f', pants: '#264653', bottom: 'pants', shoes: '#f59e0b' },
+    id: 'nam-gymer',
+    label: '💪 Nam Cơ Bắp PT Gym (Tanktop + Thể thao)',
+    def: {
+      gender: 'male', bodyType: 'male', bodyBuild: 'maleMuscular', artStyle: 'pop',
+      skin: '#e7ae86', faceStyle: 'athleticCut', eyeStyle: 'sportyFierce', hair: 'undercutQuiff', hairColor: '#1f1a17',
+      topStyle: 'tankSport', shirt: '#ef4444', shirtAccent: '#ffffff', bottomStyle: 'sportShorts', pants: '#18181b',
+      accessory: 'sportSweatband', shoeStyle: 'sportRunner', shoes: '#dc2626',
+    },
+  },
+  {
+    id: 'nu-skincare',
+    label: '🧖‍♀️ Nữ Skincare Ở Nhà (Băng đô tai thỏ + Áo Spa)',
+    def: {
+      gender: 'female', bodyType: 'female', bodyBuild: 'femaleSlim', artStyle: 'pastel',
+      skin: '#ffe3d3', faceStyle: 'dollRosy', eyeStyle: 'doeInnocent', hair: 'bun', hairColor: '#73482f',
+      topStyle: 'spaWrap', shirt: '#fbcfe8', shirtAccent: '#f472b6', bottomStyle: 'pajamaPants', pants: '#f9a8d4',
+      accessory: 'spaHeadband', shoeStyle: 'bunnySlipper', shoes: '#f472b6',
+    },
+  },
+  {
+    id: 'nu-mum-mim',
+    label: '🍑 Nữ Mũm Mĩm Đáng Yêu (Tóc tết bím · Cardigan)',
+    def: {
+      gender: 'female', bodyType: 'female', bodyBuild: 'femaleChubby', artStyle: 'cozyCream',
+      skin: '#ffe3d3', faceStyle: 'chubbyBun', eyeStyle: 'crescentWarm', hair: 'twinBraids', hairColor: '#6d2e46',
+      topStyle: 'cardigan', shirt: '#fb8500', shirtAccent: '#fffbeb', bottomStyle: 'midiSkirt', pants: '#4a4e69',
+      accessory: 'roundGlasses', shoeStyle: 'balletFlat', shoes: '#9a3412',
+    },
   },
 ];

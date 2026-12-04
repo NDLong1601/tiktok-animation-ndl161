@@ -7,6 +7,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  computeCharSignature,
+  loadHistory,
+  saveProjectToHistory,
+} from './character-generator.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k) => {
@@ -51,6 +56,26 @@ if (projDir) {
     console.error(errs.join('\n'));
     process.exit(1);
   }
+
+  // Kiểm tra chống trùng lặp nhân vật & phong cách với 10 video gần nhất + lưu lịch sử
+  const recentOthers = loadHistory()
+    .filter((e) => e.project !== name)
+    .slice(-10);
+  const recentSigs = new Map();
+  for (const entry of recentOthers) {
+    for (const ch of entry.characters ?? []) {
+      recentSigs.set(ch.signature, `${entry.project}#${ch.id}`);
+    }
+  }
+  for (const [cid, cdef] of Object.entries(spec.characters ?? {})) {
+    const sig = computeCharSignature(cdef);
+    if (recentSigs.has(sig)) {
+      console.warn(
+        `[CẢNH BÁO TRÙNG NHÂN VẬT] Nhân vật "${cid}" trùng cấu hình với ${recentSigs.get(sig)} trong 10 video gần nhất! Chạy: node scripts/character-generator.mjs --swap ${cid} --project projects/${name}`,
+      );
+    }
+  }
+  saveProjectToHistory(name, spec);
 
   // chép tài nguyên sang public/ để Remotion đọc được
   const pub = path.join(root, 'public', 'projects', name);

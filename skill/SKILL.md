@@ -8,7 +8,7 @@ description: Tự dựng video TikTok 9:16 (30 giây–2 phút) giới thiệu s
 Đầu vào: một thư mục có **file voice** (wav/mp3/m4a) và **ảnh sản phẩm** (png/jpg/webp).
 Đầu ra: `out/<ten>.mp4` 1080x1920, 30 fps, có phụ đề chạy chữ, chép về thư mục của người dùng.
 
-Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python). Nhân vật, bối cảnh, hiệu ứng đều vẽ bằng SVG trong code nên không cần API tạo ảnh và lần nào cũng giữ đúng một phong cách.
+Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python) tại `C:/Users/PC/Videos/tiktok-animation-ndl161`. Nhân vật, bối cảnh, hiệu ứng đều vẽ bằng SVG mô-đun hoá trong code (8 bộ thư viện × 30 loại mỗi thành phần + 12 phong cách nét vẽ).
 
 ## Quy trình
 
@@ -20,52 +20,62 @@ Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python). Nh
    Ra `timeline.json` (từng từ có `s`/`e`, câu, đường biên độ giọng).
 4. **Sửa lỗi nhận dạng**: đọc lời thoại in ra, sửa chính tả trong `timeline.json` (chỉ sửa trường `w`, giữ nguyên thời gian).
    Lỗi hay gặp: trong/trông, trang/chăng, tiếc/tiết, từ cuối bị cụt.
-5. **Viết `shots.json`** (phần quan trọng nhất, xem quy tắc bên dưới).
-6. **Xem thử**: `node scripts/render.mjs projects/<ten> --stills 1,5,9,...` rồi xem ảnh PNG trong `out/`.
-   Kiểm tra: phụ đề không che mặt, nhãn chữ không tràn mép, nhân vật không bị bàn/bồn che mất mặt, hành động đúng nghĩa câu đang đọc.
-   Có thể mở Remotion Studio (`npm run studio`) để xem trực tiếp các composition mẫu khung xương: `CharacterRigBlueprint`, `HandFingerShowcase`, `ActionLibraryShowcase`, `ClassicPosesShowcase`.
-7. **Render**: `node scripts/render.mjs projects/<ten>` (khoảng 1 phút cho 30 giây video).
-8. **Giao hàng**: chép mp4 về thư mục đầu vào của người dùng (tên `video-hoat-hinh.mp4`, không ghi đè file có sẵn), gửi kèm vài khung hình xem trước.
+5. **Tạo bộ nhân vật & phong cách mới (BẮT BUỘC chống trùng 10+ video gần nhất)**:
+   - Mỗi video **bắt buộc dùng 1 `visualStyle` riêng** và **bộ nhân vật hoàn toàn mới**, tuyệt đối **không trùng nhân vật (mặt, mắt, dáng người, tóc, quần áo, phụ kiện) với ít nhất 10 video gần nhất**.
+   - Chạy lệnh sinh nhân vật tự động trước khi viết `shots.json`:
+     ```bash
+     node scripts/character-generator.mjs --project <ten> --roles me:femaleLead,ban_nam:maleLead
+     ```
+   - Chọn `role` khớp chủ đề sản phẩm:
+     - Mỹ phẩm / Skincare: `skincareGirl`, `femaleLead`, `doctorFemale`
+     - Bác sĩ / Dược sĩ / TPCN: `doctorMale`, `doctorFemale` (tự mặc áo Blouse trắng + ống nghe/kính chuyên gia)
+     - **Tăng chiều cao**: `heightMale` (`maleShort` -> chuyển sang `maleTall` / `maleGiant`), `heightFemale` (`femaleShort` -> `femaleTall` / `femaleModelTall`), `kidBoy` / `kidGirl` (`childBalanced` -> `teenGrowing` -> `maleTall`)
+     - **Giảm cân / Giảm mỡ bụng**: `weightLossFemale` (`femalePlus` -> `femaleChubby` -> `femaleSlim`), `weightLossMale` (`maleDadBod` -> `maleFit`)
+     - **Tăng cân / Dinh dưỡng**: `weightGainMale` (`maleSkinny` -> `maleFit`), `weightGainFemale` (`femaleSkinny` -> `femaleBalanced`)
+     - **Gym / Whey / Sinh lực**: `gymMale` (`maleMuscular` / `maleBodybuilder`), `gymFemale` (`femaleFit` / `femaleAthletic`)
+     - **Mẹ & Bé**: `femaleLead` + `kidGirl` / `kidBoy`
+   - Cần đổi nhanh 1 nhân vật bất kỳ trong dự án sang diện mạo mới không trùng lịch sử:
+     ```bash
+     node scripts/character-generator.mjs --swap <id_nhan_vat> --project projects/<ten>
+     ```
+6. **Viết `shots.json`** (xem quy tắc bên dưới).
+7. **Xem thử**: `node scripts/render.mjs projects/<ten> --stills 1,5,9,...` rồi xem ảnh PNG trong `out/`.
+   (`scripts/render.mjs` tự động kiểm tra chống trùng nhân vật với 10 video gần nhất và lưu lịch sử vào `projects/.character-history.json`).
+8. **Render**: `node scripts/render.mjs projects/<ten>` (khoảng 1 phút cho 30 giây video).
+9. **Giao hàng**: chép mp4 về thư mục đầu vào của người dùng (tên `video-hoat-hinh.mp4`, không ghi đè file có sẵn), gửi kèm vài khung hình xem trước.
 
 ## Quy tắc viết shots.json
 
 - **Nhịp cắt**: mỗi cảnh 1–2,5 giây, bắt đầu đúng mốc `s` của từ mở đầu ý. 30 giây khoảng 18–22 cảnh. Cảnh nối tiếp không hở (`start` cảnh sau = `end` cảnh trước).
-- **Hình minh hoạ đúng nghĩa đen câu đang đọc** (kiểu video Tất Tần Tật): nói "ra đường" thì cảnh `street` + `walk`, "chạy vội" thì `run`, "rửa mặt" thì `bathroom` + `wash` + `foam`, "xấu hổ" thì `closeup` + `shy`, "xịt dưỡng" thì `spray`, "bóp kem/sữa" thì `squeeze`, "thoa mặt" thì `apply`, "vỗ nhẹ" thì `pat`.
+- **Hình minh hoạ đúng nghĩa đen câu đang đọc**: nói "ra đường" thì cảnh `street` + `walk`, "chạy vội" thì `run`, "rửa mặt" thì `bathroom` + `wash` + `foam`, "xấu hổ" thì `closeup` + `shy`, "xịt dưỡng" thì `spray`, "nhỏ serum" thì `dropper`, "thoa son" thì `applyLip`, "uống viên" thì `takePill`, "uống nước/sữa" thì `drink`.
+- **So sánh & Biến đổi hình thể trực tiếp theo kịch bản (Cao/Thấp, Béo/Gầy, Cơ bắp)**:
+  - Có thể đặt 2 nhân vật đứng cạnh nhau trên cùng mặt sàn để đối chiếu (vd: `"maleShort"` đứng cạnh `"maleGiant"`), **HOẶC** dùng ngay trên cùng 1 nhân vật bằng thuộc tính `build` và `morphFrom`:
+    - Cảnh trước khi dùng: `{ "id": "nam", "x": 0.5, "build": "maleShort", "pose": "sad", "expr": "sad" }`
+    - Cảnh biến đổi cao dần trực tiếp: `{ "id": "nam", "x": 0.5, "morphFrom": "maleShort", "build": "maleTall", "pose": "celebrate", "expr": "happy", "glow": true }`
+    - Tương tự cho giảm cân (`"morphFrom": "femalePlus", "build": "femaleSlim"`), giảm bụng bia (`"morphFrom": "maleDadBod", "build": "maleFit"`), tăng cơ (`"morphFrom": "maleSkinny", "build": "maleMuscular"`).
 - **Cảnh đầu là hook**: `closeup` mặt nhân vật, có `glow`/`sparkle`/`sunrays` và nhãn chữ ngắn.
-- **Trước / sau**: vấn đề dùng `oily: true` + `sad`/`worried`/`checkFace`; sau khi dùng sản phẩm bỏ `oily`, thêm `glow`, `happy`, `sparkle`, `ok`/`heart`/`thumbs`.
-- **Sản phẩm**: khi lời nhắc "sản phẩm này / em này" thì cảnh `studio` + `product: {mode: "hero"}` + `bubbles` + `flash`. Nhân vật cầm sản phẩm bằng `pose: "hold"`, `"give"`, `"squeeze"`, hoặc `"apply"`.
-- **Giá / ưu đãi**: `badge: "ƯU ĐÃI"`. **Cảnh cuối là CTA**: `product: {mode: "card"}` + `fx: ["cart"]` + `pose: "pointDown"` (hoặc `"point"`) + nhãn "bấm giỏ hàng" góc dưới trái (giỏ hàng TikTok nằm góc trái).
-- **Nhãn chữ** (`label`): chữ thường, 1–4 từ, đặt `y` 0.12–0.2 (phía trên). Phụ đề nằm ở `y` 0.69 nên mặt nhân vật phải ở trên 0.6 hoặc dưới 0.8. Không dùng emoji trong `label`/`badge` (font không có emoji; code tự lọc bỏ).
-- **Camera**: luôn có `zoom` nhẹ (ví dụ `[1.0, 1.08]`), đổi chiều giữa các cảnh liền nhau; `panX` ±20–40 cho cảnh rộng.
-- **Nhân vật**: khai báo một lần trong `characters` và dùng lại; tối đa 2–3 nhân vật một cảnh. Vị trí `x` 0.25–0.75, `y` 0.86–0.9 cho cảnh rộng; closeup dùng `y: 1.2, scale: 2.3, enter: "none"`.
-- Chỉ dùng `talking: true` khi nhân vật đang nói trong truyện (nhép miệng theo voice); lời dẫn ngoài khung thì để mặc định.
-- **Tuỳ biến bàn tay 5 ngón & khung xương**: có thể ghi đè bàn tay từng bên bằng `handL`, `handR` (ví dụ `"handR": "peace"`, `"handL": "ok"`) hoặc bật `showRig: true` để kiểm tra khớp xương hông, gối, cổ chân, mũi chân, vai, khuỷu, cổ tay và 15 đốt ngón tay.
+- **Sản phẩm & CTA**: khi nhắc "sản phẩm này / em này" dùng `studio` + `product: {mode: "hero"}` + `bubbles` + `flash`. Cảnh cuối CTA dùng `product: {mode: "card"}` + `fx: ["cart"]` + `pose: "pointDown"` + nhãn `"bấm giỏ hàng"`.
+- **Nhãn chữ** (`label`): chữ thường, 1–4 từ, đặt `y` 0.12–0.2. Phụ đề nằm ở `y` 0.69 nên mặt nhân vật phải ở trên 0.6 hoặc dưới 0.8. Không dùng emoji trong `label`/`badge`.
 
-## Từ vựng có sẵn
+## Thư viện 30 loại cho mỗi thành phần (Ghép tự do trong `characters`)
 
-- `scene`: `street`, `bedroom`, `bathroom`, `classroom`, `studio`, `closeup`, `cafe` (dùng `tint` đổi màu nền cho `studio`/`closeup`)
-- `pose` (48 tư thế — thích ứng riêng cho 3 bộ xương Nam / Nữ / Trẻ em + tay co giãn linh hoạt 2.5D):
-  - **Cơ bản (12)**: `idle`, `wave`, `point`, `hold`, `give`, `shy`, `wash`, `thumbs`, `cheer`, `think`, `sad`, `present`
-  - **Cầm nắm, Lên môi/mặt/tóc & Vận động (36)**: `walk`, `run`, `jump`, `bow`, `confident`, `crossed`, `pickup`, `inspectItem`, `squeeze`, `openJar`, `dropper`, `spray`, `holdBox`, `drink`, `apply`, `pat`, `checkFace`, `applyLip`, `washHair`, `scratchHead`, `smellProduct`, `takePill`, `mirrorCheck`, `readBook`, `tired`, `celebrate`, `whisper`, `ok`, `peace`, `heart`, `count`, `stop`, `shrug`, `clap`, `pointDown`, `phone`
-- `handL` / `handR` (30 dáng bàn tay 21 khớp & cầm nắm 3 lớp):
-  `relaxed`, `open`, `splay`, `fist`, `point`, `thumbsUp`, `peace`, `ok`, `heartFinger`, `pinch`, `holdTube`, `squeezeTube`, `holdSpray`, `holdJar`, `pinchDropper`, `holdBox`, `holdCup`, `phoneHold`, `holdLipstick`, `holdMirror`, `holdBook`, `pinchPill`, `cupPalm`, `presentPalm`, `touchFace`, `chinRest`, `countOne`, `countTwo`, `countThree`, `waveSpread`
-- `expr`: `neutral`, `happy`, `sad`, `shy`, `surprised`, `smug`, `love`, `worried`
-- `fx`: `dust`, `sparkle`, `sunrays`, `bubbles`, `foam`, `dirtAway`, `droplets`, `hearts`, `sunmoon`, `cart`, `flash`, `oilShine`
-- Nhân vật: `gender` female/male, `bodyType` female/male/child (bộ khung xương Nam / Nữ / Trẻ em), `hair` long/bob/bun/short/spiky, `skin`, `hairColor`, `shirt`, `pants`, `bottom` (skirt/pants), `shoes`, `eyeColor`, `glasses`
-
-Cần bối cảnh, tư thế hay hiệu ứng mới thì thêm vào `src/scenes/Scenes.tsx`, `src/characters/PoseLibrary.ts`, `src/characters/HandRig.tsx`, `src/characters/Character.tsx`, `src/fx/Fx.tsx` theo đúng phong cách: khối phẳng cel-shading hai tông màu, viền tối mảnh, ánh sáng ấm, hạt bụi.
-
-## Hiệu ứng âm thanh
-
-SFX tự gắn theo cảnh, không cần khai báo (tạo bằng `python pipeline/make_sfx.py` -> `public/sfx/`):
-whoosh khi chuyển cảnh, pop khi hiện nhãn (hoặc `clap`), twinkle (`sparkle`), shimmer (`sunrays`, da phát sáng), bubble, squish (`foam`, `squeeze`),
-swoosh_air (`dirtAway`, `spray`), drip (`droplets`), boing (`hearts`, `jump`), ding (sản phẩm hero, `sunmoon`), cash (`badge`), click (`cart`),
-slide_down (`shy`), slide_up (`surprised`), sad (`sad`, kèn "wah wah").
-Thêm tay: `"sfx": [{"name": "ding", "at": 0.3, "volume": 0.4}]` trong một shot. Tắt: `"noAutoSfx": true` cho shot, `"autoSfx": false` cho cả video, `"sfxVolume": 0.7` để giảm chung.
-Muốn âm thật hơn: đặt file .wav cùng tên vào `public/sfx/` để thay.
-
-## Lưu ý
-
-- Voice dài 2 phút vẫn chạy được (nhận dạng chia đoạn 25 giây). Khoảng 60–80 cảnh.
-- Muốn thêm nhạc nền: đặt file nhạc vào thư mục dự án, thêm `"music": "nhac.mp3", "musicVolume": 0.1` trong `shots.json`.
-- Nội dung quảng cáo mỹ phẩm/TPCN trên TikTok: không hứa trị dứt điểm, không nói như thuốc.
+- **`visualStyle` / `artStyle` (12 phong cách nét vẽ & tô bóng cho từng video)**:
+  `webtoon`, `anime`, `pastel`, `pop`, `storybook`, `sleek`, `idolGlow`, `cozyCream`, `freshMint`, `vividComic`, `sunsetPeach`, `luxuryChic`
+- **`bodyBuild` (30 dáng người giải phẫu)**:
+  - *Nữ (14)*: `femalePetite`, `femaleShort`, `femaleBalanced`, `femaleTall`, `femaleModelTall`, `femaleSkinny`, `femaleSlim`, `femaleHourglass`, `femaleCurvy`, `femalePear`, `femaleChubby`, `femalePlus`, `femaleFit`, `femaleAthletic`
+  - *Nam (13)*: `maleShort`, `maleCompact`, `maleBalanced`, `maleTall`, `maleGiant`, `maleSkinny`, `maleLean`, `maleFit`, `maleAthletic`, `maleMuscular`, `maleBodybuilder`, `maleChubby`, `maleDadBod`
+  - *Trẻ em & Dậy thì (3)*: `childToddler`, `childBalanced`, `teenGrowing`
+- **`faceStyle` (30 khuôn mặt & đặc điểm nhận diện)**:
+  `vlineSoft`, `ovalClassic`, `babyRound`, `heartSweet`, `chubbyBun`, `slimModel`, `koreanIdol`, `dimpleSweet`, `freckleSun`, `moleUnderEye`, `moleCheek`, `moleLip`, `dollRosy`, `diamondChic`, `pearGentle`, `petiteCute`, `sharpJaw`, `squareHero`, `athleticCut`, `boyishFresh`, `gauntHollow`, `plumpRound`, `gentleExpert`, `stubbleCool`, `goateeNeat`, `mustacheRetro`, `fullBeardWarm`, `angularCool`, `childPudgy`, `sunBlushBand`
+- **`eyeStyle` (30 đôi mắt & chân mày)**:
+  `sparkleBig`, `almondClarity`, `catWing`, `puppyDroop`, `koreanMonolid`, `idolStarry`, `crescentWarm`, `foxSlant`, `doeInnocent`, `phoenixNoble`, `thickLashGlam`, `wispyDoll`, `cleanBoy`, `sharpCool`, `gentlemanWarm`, `sportyFierce`, `sleepySoft`, `energeticWide`, `heartShine`, `amberJewel`, `oceanCrystal`, `emeraldMist`, `violetDream`, `babyButton`, `wiseExpert`, `smokyChic`, `glassGradient`, `softPastelEye`, `boldPopEye`, `goldenRing`
+- **`hair` (30 kiểu tóc đa tầng)**:
+  `long`, `longWavy`, `himeCut`, `bob`, `wolfCut`, `pixieChic`, `bun`, `lowBun`, `spaceBuns`, `highPonytail`, `sidePonytail`, `twinTails`, `twinBraids`, `sideBraid`, `halfUpRibbon`, `curlyCloud`, `shoulderFlip`, `longSidePart`, `short`, `commaHair`, `undercutQuiff`, `sideSweptMale`, `spiky`, `curlyPermMale`, `pompadour`, `buzzFade`, `manBun`, `middlePartCurtain`, `mushroomBowl`, `ahogeFluffy`
+- **`topStyle` (30 kiểu áo)**:
+  `tshirtCrew`, `tshirtGraphic`, `tshirtRinger`, `poloShirt`, `buttonShirt`, `officeTie`, `blouseBow`, `sailorCollar`, `hoodie`, `zipHoodie`, `sweaterVest`, `cardigan`, `blazerOffice`, `doctorCoat`, `varsityJacket`, `denimJacket`, `turtleneck`, `vneckKnit`, `offShoulder`, `squareNeckPuff`, `cropTee`, `tankSport`, `jerseySport`, `stripedBreton`, `overallsTop`, `pajamaTop`, `spaWrap`, `traditionalStand`, `peplumWaist`, `apronHome`
+- **`bottomStyle` (30 kiểu quần & chân váy)**:
+  `pleatedSkirt`, `alineSkirt`, `pencilSkirt`, `tieredRuffleSkirt`, `denimSkirt`, `plaidSkirt`, `tennisSkirt`, `midiSkirt`, `wrapSkirt`, `overallSkirt`, `straightPants`, `slimJeans`, `cuffedJeans`, `wideLegPants`, `cargoPants`, `joggerTrack`, `chinosBelt`, `tailoredSlacks`, `denimShorts`, `sportShorts`, `tailoredShorts`, `leggingsYoga`, `flaredPants`, `pajamaPants`, `capriCropped`, `overallBibPants`, `sweatpantsCozy`, `stripedSlacks`, `kidBloomers`, `culottes`
+- **`accessory` (30 phụ kiện điểm nhấn)**:
+  `none`, `roundGlasses`, `squareGlasses`, `halfRimGlasses`, `catEyeGlasses`, `tintedSunglasses`, `pearlEarrings`, `hoopEarrings`, `starDropEarrings`, `hairClipDuo`, `silkHeadband`, `spaHeadband`, `hairBowTop`, `baseballCap`, `beretHat`, `beanieHat`, `sunHat`, `neckHeadphones`, `chokerRibbon`, `pendantNecklace`, `pearlNecklace`, `silkScarf`, `stethoscope`, `nameBadge`, `crossbodyStrap`, `backpackStraps`, `bandaidCheek`, `flowerClip`, `sportSweatband`, `earbudsWireless`
+- **`shoeStyle` (30 kiểu giày dép)**:
+  `sneakerClassic`, `chunkyDadShoe`, `canvasHighTop`, `sportRunner`, `maryJane`, `balletFlat`, `loaferPenny`, `oxfordFormal`, `chelseaBoot`, `combatBoot`, `ankleBootHeel`, `kittenHeel`, `platformShoes`, `strapSandal`, `sportSandal`, `slideSlipper`, `bunnySlipper`, `clogCrocs`, `boatShoe`, `retroStripeSneaker`, `velcroKidShoe`, `rainBoot`, `espadrille`, `moccasin`, `basketballHigh`, `tennisCourt`, `socksAndLoafer`, `ribbonPump`, `slipOnCanvas`, `trailSneaker`

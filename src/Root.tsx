@@ -6,6 +6,7 @@ import { ProductVideo } from './Video';
 import {
   ActionLibraryShowcase,
   CharacterRigBlueprint,
+  CharacterVarietyShowcase,
   ClassicPosesShowcase,
   HandFingerShowcase,
 } from './characters/RigShowcase';
@@ -58,6 +59,14 @@ export const RemotionRoot: React.FC = () => (
       height={1200}
       fps={FPS}
       durationInFrames={120}
+    />
+    <Composition
+      id="CharacterVarietyShowcase"
+      component={CharacterVarietyShowcase}
+      width={1920}
+      height={1360}
+      fps={FPS}
+      durationInFrames={150}
     />
   </>
 );

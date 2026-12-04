@@ -1,4 +1,4 @@
-import type { BodyType, HandPreset, Pose } from '../types';
+import type { BodyBuild, BodyType, HandPreset, Pose } from '../types';
 import { resolveHandPreset } from './HandRig';
 import type { ArmRig, BodyRig, HandPose, LegRig } from './rigTypes';
 import { getShoulderAnchorsFor, getSkeleton, type SkeletonProfile } from './skeletons';
@@ -174,9 +174,10 @@ export const solvePose = (
   pose: Pose,
   f: number,
   excited: boolean,
-  bodyType: BodyType = 'female',
+  bodyTypeOrSkel: BodyType | BodyBuild | SkeletonProfile = 'female',
 ): BodyRig => {
-  const skel = getSkeleton(bodyType);
+  const skel = typeof bodyTypeOrSkel === 'string' ? getSkeleton(bodyTypeOrSkel) : bodyTypeOrSkel;
+  const bodyType = skel.bodyType;
   const isMale = bodyType === 'male';
   const isFemale = bodyType === 'female';
   const isChild = bodyType === 'child';
@@ -190,8 +191,10 @@ export const solvePose = (
 
   const idleHand = h('relaxed', { palmSide: 'back' });
   const hipHand = h('fist', { palmSide: 'back' });
+  const bulkFlare = Math.max(0, skel.bellyBulge) * 10 + skel.muscleTone * 7;
+  const baseArmAngle = (isMale ? 11 : isChild ? 15 : 8.5) + bulkFlare;
 
-  // Tư thế đứng nghỉ phân biệt rõ Nam / Nữ / Trẻ em
+  // Tư thế đứng nghỉ phân biệt rõ Nam / Nữ / Trẻ em & tự mở rộng sải tay cho dáng béo / cơ bắp
   const base: BodyRig = {
     pelvisX: isFemale ? 2 : 0,
     pelvisY: bob,
@@ -204,8 +207,8 @@ export const solvePose = (
     headRot: Math.sin(f / 22) * (isChild ? 2.8 : 1.5) + (isFemale ? 1.5 : 0),
     airborne: false,
     armOrder: 'LR',
-    L_arm: baseArm((isMale ? 11 : isChild ? 15 : 8) + sway, (isMale ? 5 : 4) + sway, idleHand, 'back'),
-    R_arm: baseArm(-(isMale ? 11 : isChild ? 15 : 8) - sway, -(isMale ? 5 : 4) - sway, idleHand, 'back'),
+    L_arm: baseArm(baseArmAngle + sway, (isMale ? 5 : 4) + bulkFlare * 0.35 + sway, idleHand, 'back'),
+    R_arm: baseArm(-baseArmAngle - sway, -(isMale ? 5 : 4) - bulkFlare * 0.35 - sway, idleHand, 'back'),
     L_leg: isFemale
       ? { thigh: 1.5, knee: 0, ankle: -1.5, z: 'front' }
       : isMale

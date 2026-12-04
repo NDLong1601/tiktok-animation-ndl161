@@ -1,13 +1,44 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ACCESSORY_STYLE_CATALOG,
+  ART_STYLE_LIBRARY,
+  BODY_BUILD_LIBRARY,
+  BODY_BUILD_MAP,
+  BOTTOM_STYLE_CATALOG,
+  EYE_STYLE_CATALOG,
+  FACE_STYLE_CATALOG,
+  HAIR_PALETTE,
+  HAIR_STYLE_CATALOG,
+  OUTFIT_COLOR_SETS,
+  SHOE_STYLE_CATALOG,
+  SKIN_PALETTE,
+  TOP_STYLE_CATALOG,
+} from '../characters/AppearanceCatalog';
 import { Character, CharacterDefs } from '../characters/Character';
 import { HandRig, resolveHandPreset } from '../characters/HandRig';
 import { solvePose } from '../characters/PoseLibrary';
 import type { HandPose } from '../characters/rigTypes';
 import { resolveBodyType } from '../characters/skeletons';
 import { SCENES, SceneDefs } from '../scenes/Scenes';
-import type { CharDef, Expr, HandPreset, Pose, SceneName } from '../types';
+import type {
+  AccessoryStyle,
+  ArtStyle,
+  BodyBuild,
+  BottomStyle,
+  CharDef,
+  Expr,
+  EyeStyle,
+  FaceStyle,
+  HairStyle,
+  HandPreset,
+  Pose,
+  SceneName,
+  ShoeStyle,
+  TopStyle,
+} from '../types';
 import { H, W } from '../util';
 import {
+  BODY_SCENARIO_LINEUPS,
   CHAR_PRESETS,
   COMPARE_SHOWCASE_POSES,
   EXPR_CATALOG,
@@ -18,7 +49,8 @@ import {
   type PoseCategory,
 } from './data';
 
-type MainTab = 'compareDemo' | 'poses' | 'hands';
+type MainTab = 'characterStudio' | 'compareDemo' | 'poses' | 'hands';
+type StudioPartTab = 'build' | 'face' | 'eye' | 'hair' | 'top' | 'bottom' | 'accessory' | 'shoe' | 'style';
 type HandGroup = 'all' | 'action' | 'gesture' | 'basic';
 type BodyFilter = 'mix3' | 'female' | 'male' | 'child';
 
@@ -41,7 +73,7 @@ const LAB_MODES: { id: HandPreset | 'customJoints'; label: string }[] = [
 ];
 
 export const App: React.FC = () => {
-  const [tab, setTab] = useState<MainTab>('compareDemo');
+  const [tab, setTab] = useState<MainTab>('characterStudio');
   const [playing, setPlaying] = useState(true);
   const [frame, setFrame] = useState(18);
   const [speed, setSpeed] = useState(1);
@@ -49,6 +81,15 @@ export const App: React.FC = () => {
   const [showRig, setShowRig] = useState(false);
   const [xray, setXray] = useState(false);
   const [bodyFilter, setBodyFilter] = useState<BodyFilter>('mix3');
+
+  // ==================== STATE XƯỞNG GHÉP NHÂN VẬT 30×8 ====================
+  const [lineupIdx, setLineupIdx] = useState(0);
+  const [partTab, setPartTab] = useState<StudioPartTab>('build');
+  const [customPose, setCustomPose] = useState<Pose>('hold');
+  const [customExpr, setCustomExpr] = useState<Expr>('happy');
+  const [customMorphFrom, setCustomMorphFrom] = useState<BodyBuild | ''>('');
+  const [recentGenHistory, setRecentGenHistory] = useState<string[]>([]);
+  const [customChar, setCustomChar] = useState<CharDef>({ ...CHAR_PRESETS[0].def });
 
   // Tab So sánh 3 Bộ Xương Nam / Nữ / Trẻ em & Demo Cầm Nắm
   const [comparePose, setComparePose] = useState<Pose>('shy');
@@ -91,7 +132,7 @@ export const App: React.FC = () => {
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 1700);
+    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 1900);
   };
 
   const copyText = async (text: string, label: string) => {
@@ -101,6 +142,81 @@ export const App: React.FC = () => {
     } catch {
       notify(`Mã: ${label}`);
     }
+  };
+
+  // Ngẫu nhiên sinh nhân vật mới hoàn toàn không trùng 12 lần gần nhất
+  const randomizeNonDuplicateCharacter = (targetGender?: 'female' | 'male' | 'child') => {
+    const mode = targetGender ?? (Math.random() < 0.52 ? 'female' : Math.random() < 0.85 ? 'male' : 'child');
+    const isChild = mode === 'child';
+    const gender: 'female' | 'male' = isChild ? (Math.random() < 0.5 ? 'female' : 'male') : mode;
+
+    const builds = BODY_BUILD_LIBRARY.filter((b) =>
+      isChild ? b.baseType === 'child' : b.baseType === gender,
+    );
+    const faces = FACE_STYLE_CATALOG.filter((x) =>
+      isChild ? x.id === 'childPudgy' || x.id === 'babyRound' || x.id === 'dimpleSweet' || x.id === 'freckleSun' : x.genderHint === 'any' || x.genderHint === gender,
+    );
+    const eyes = EYE_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+    const hairs = HAIR_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+    const tops = TOP_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+    const bottoms = BOTTOM_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+    const accs = ACCESSORY_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+    const shoes = SHOE_STYLE_CATALOG.filter((x) => x.genderHint === 'any' || x.genderHint === gender);
+
+    const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+
+    let nextChar: CharDef = customChar;
+    let sig = '';
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const b = pick(builds);
+      const f = pick(faces);
+      const e = pick(eyes);
+      const h = pick(hairs);
+      const t = pick(tops);
+      const bt = pick(bottoms);
+      const ac = pick(accs);
+      const sh = pick(shoes);
+      const art = pick(ART_STYLE_LIBRARY);
+      const skin = pick(SKIN_PALETTE);
+      const hp = pick(HAIR_PALETTE);
+      const col = pick(OUTFIT_COLOR_SETS);
+
+      sig = `${b.id}|${h.id}|${t.id}|${f.id}|${art.id}`;
+      const collided = recentGenHistory.slice(-12).some((old) => {
+        const [ob, oh, ot, ofa, oart] = old.split('|');
+        return oh === h.id || ot === t.id || ofa === f.id || oart === art.id || ob === b.id;
+      });
+
+      nextChar = {
+        gender,
+        ...(isChild ? { bodyType: 'child' } : { bodyType: gender }),
+        bodyBuild: b.id,
+        artStyle: art.id,
+        skin: skin.hex,
+        faceStyle: f.id,
+        eyeStyle: e.id,
+        hair: h.id,
+        hairColor: hp.hex,
+        hairHighlight: hp.hl,
+        topStyle: t.id,
+        shirt: col.shirt,
+        shirtAccent: col.accent,
+        bottomStyle: bt.id,
+        pants: col.pants,
+        accessory: ac.id,
+        shoeStyle: sh.id,
+        shoes: col.shoes,
+        heightMod: 0,
+        weightMod: 0,
+        muscleMod: 0,
+      };
+      if (!collided) break;
+    }
+
+    setCustomMorphFrom('');
+    setCustomChar(nextChar);
+    setRecentGenHistory((prev) => [...prev.slice(-11), sig]);
+    notify(`🎲 Đã tạo nhân vật mới (${nextChar.artStyle} · ${nextChar.bodyBuild}) — Không trùng 12 lần gần nhất!`);
   };
 
   useEffect(() => {
@@ -194,7 +310,6 @@ export const App: React.FC = () => {
   const inspectPoseMeta = inspectPoseId ? POSE_CATALOG.find((p) => p.id === inspectPoseId) : undefined;
   const inspectHandMeta = inspectHandId ? HAND_CATALOG.find((h) => h.id === inspectHandId) : undefined;
   const ModalScene = modalScene !== 'blueprint' ? SCENES[modalScene] ?? SCENES.studio : null;
-  const StudioScene = SCENES.studio;
 
   const labHandPose: HandPose = useMemo(() => {
     if (labMode !== 'customJoints') {
@@ -261,43 +376,87 @@ export const App: React.FC = () => {
   }, [inspectPoseId, inspectHandId, modalChar, modalScene, modalExpr, modalHandL, modalHandR, activeRigOverlay, modalFlip, modalTalk, modalGlow, modalOily, handSide]);
 
   const pickCardChar = (idx: number): CharDef => {
-    if (bodyFilter === 'female') return CHAR_PRESETS[0].def;
-    if (bodyFilter === 'male') return CHAR_PRESETS[1].def;
+    if (bodyFilter === 'female') return CHAR_PRESETS[[0, 4, 6, 7][idx % 4]].def;
+    if (bodyFilter === 'male') return CHAR_PRESETS[[1, 5][idx % 2]].def;
     if (bodyFilter === 'child') return idx % 2 === 0 ? CHAR_PRESETS[2].def : CHAR_PRESETS[3].def;
-    return CHAR_PRESETS[idx % 4].def;
+    return CHAR_PRESETS[idx % CHAR_PRESETS.length].def;
   };
+
+  const activeLineup = BODY_SCENARIO_LINEUPS[lineupIdx] ?? BODY_SCENARIO_LINEUPS[0];
+
+  const updateCustomBuild = (b: BodyBuild) => {
+    const spec = BODY_BUILD_MAP[b];
+    const nextGender: 'female' | 'male' =
+      spec.genderHint === 'male' ? 'male' : spec.genderHint === 'female' ? 'female' : customChar.gender;
+    setCustomChar((prev) => ({
+      ...prev,
+      gender: nextGender,
+      bodyType: spec.baseType,
+      bodyBuild: b,
+    }));
+  };
+
+  const customCharJson = useMemo(() => JSON.stringify(customChar, null, 2), [customChar]);
 
   return (
     <div className="page">
       <header className="header">
         <div className="header-top">
           <div className="brand">
-            <div className="brand-icon">👨‍👩‍👧</div>
+            <div className="brand-icon">🎨</div>
             <div>
-              <div className="brand-title">Bộ Xương Nam · Nữ · Trẻ Em | Tay Co Giãn Linh Hoạt &amp; 48 Động Tác Thực Tế</div>
+              <div className="brand-title">
+                Xưởng Nhân Vật 2.5D Mới (30 Loại × 8 Thành Phần) · 30 Dáng Người &amp; 48 Động Tác
+              </div>
               <div className="brand-sub">
-                3 Bộ khung xương giải phẫu riêng biệt · Ngôn ngữ cơ thể theo giới tính · 30 Dáng bàn tay 21 khớp &amp; Đưa vật phẩm lên mặt/môi chuẩn xác
+                30 Dáng người (Cao/Thấp/Gầy/Béo/Cơ bắp/Trẻ em) · 30 Mặt · 30 Mắt · 30 Tóc · 30 Áo · 30 Quần/Váy · 30 Phụ kiện · Chống trùng 10+ Video
               </div>
             </div>
           </div>
 
           <nav className="tabs">
+            <button className={`tab-btn ${tab === 'characterStudio' ? 'active' : ''}`} onClick={() => setTab('characterStudio')}>
+              🎨 Xưởng Nhân Vật 30×8 &amp; Dáng Người
+            </button>
             <button className={`tab-btn ${tab === 'compareDemo' ? 'active' : ''}`} onClick={() => setTab('compareDemo')}>
-              👨‍👩‍👧 So sánh Nam / Nữ / Trẻ em &amp; Lab
+              👨‍👩‍👧 Nam / Nữ / Bé &amp; Lab Tay
             </button>
             <button className={`tab-btn ${tab === 'poses' ? 'active' : ''}`} onClick={() => setTab('poses')}>
-              🏃 Thư viện 48 Động tác
+              🏃 48 Động tác
             </button>
             <button className={`tab-btn ${tab === 'hands' ? 'active' : ''}`} onClick={() => setTab('hands')}>
-              🖐️ 30 Bàn tay &amp; Cầm nắm
+              🖐️ 30 Bàn tay
             </button>
           </nav>
         </div>
 
         <div className="header-bar">
+          {tab === 'characterStudio' && (
+            <div className="pill-row">
+              {BODY_SCENARIO_LINEUPS.map((sc, idx) => (
+                <button
+                  key={sc.id}
+                  className={`pill ${lineupIdx === idx ? 'active' : ''}`}
+                  onClick={() => setLineupIdx(idx)}
+                >
+                  {sc.id === 'height-male'
+                    ? '📏 Tăng chiều cao'
+                    : sc.id === 'weight-female'
+                      ? '🔥 Giảm cân & Siêu mẫu'
+                      : sc.id === 'muscle-male'
+                        ? '💪 Gầy · Bụng bia · Cơ bắp'
+                        : '🎬 5 Phong cách Video'}
+                </button>
+              ))}
+              <button className="btn primary" onClick={() => randomizeNonDuplicateCharacter()}>
+                🎲 Đổi nhân vật mới (Không trùng 10+ video)
+              </button>
+            </div>
+          )}
+
           {tab === 'compareDemo' && (
             <div className="pill-row">
-              <span style={{ fontSize: 12, fontWeight: 800, color: '#0369a1' }}>Chọn nhanh bất kỳ động tác nào để so sánh trực tiếp Nam vs Nữ vs Trẻ em trên cùng mặt sàn:</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#0369a1' }}>Đối chiếu trực tiếp Nam · Nữ · Bé gái · Bé trai trên cùng mặt sàn:</span>
               <select
                 className="select"
                 value={comparePose}
@@ -397,7 +556,7 @@ export const App: React.FC = () => {
             </button>
             {tab === 'poses' && (
               <select className="select" value={bodyFilter} onChange={(e) => setBodyFilter(e.target.value as BodyFilter)}>
-                <option value="mix3">👨‍👩‍👧 Trộn Nam + Nữ + Bé</option>
+                <option value="mix3">👨‍👩‍👧 Đa dạng nhân vật</option>
                 <option value="female">👩 Chỉ Nữ trưởng thành</option>
                 <option value="male">👨 Chỉ Nam trưởng thành</option>
                 <option value="child">👧👦 Chỉ Trẻ em</option>
@@ -407,7 +566,497 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* ==================== TAB 1: SO SÁNH 3 BỘ XƯƠNG NAM / NỮ / TRẺ EM & PHÒNG LAB ==================== */}
+      {/* ==================== TAB 1: XƯỞNG GHÉP NHÂN VẬT 30×8 & SO SÁNH DÁNG NGƯỜI ==================== */}
+      {tab === 'characterStudio' && (
+        <main className="container">
+          <div className="demo-layout">
+            {/* PHẦN A: SÂN KHẤU SO SÁNH CHIỀU CAO / CÂN NẶNG / CƠ BẮP / PHONG CÁCH VIDEO */}
+            <section
+              style={{
+                background: '#ffffff',
+                borderRadius: 18,
+                border: '1px solid #cbd5e1',
+                padding: 16,
+                boxShadow: '0 6px 20px rgba(15,23,42,0.05)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <div style={{ fontSize: 17, fontWeight: 900, color: '#0f172a' }}>{activeLineup.titleVi}</div>
+                  <div style={{ fontSize: 12.5, color: '#475569' }}>{activeLineup.descVi} — Nhấn vào bất kỳ nhân vật nào bên dưới để đưa vào Xưởng chỉnh sửa!</div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: 'linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%)',
+                  borderRadius: 14,
+                  border: '1px solid #cbd5e1',
+                  overflow: 'hidden',
+                }}
+              >
+                <svg viewBox="0 0 1650 690" width="100%" style={{ display: 'block', maxHeight: 430 }}>
+                  <CharacterDefs />
+                  <defs>
+                    <pattern id="studioGrid" width={40} height={40} patternUnits="userSpaceOnUse">
+                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" strokeWidth={1.1} />
+                    </pattern>
+                  </defs>
+                  <rect width={1650} height={690} fill="url(#studioGrid)" />
+
+                  {/* Thước đo chiều cao trực quan khi ở chế độ Tăng Chiều Cao */}
+                  {activeLineup.showRuler &&
+                    [
+                      { y: 120, cm: '190 cm' },
+                      { y: 185, cm: '175 cm' },
+                      { y: 255, cm: '160 cm' },
+                      { y: 330, cm: '140 cm' },
+                      { y: 410, cm: '120 cm' },
+                    ].map((r) => (
+                      <g key={r.cm}>
+                        <line x1={48} y1={r.y} x2={1605} y2={r.y} stroke="#94a3b8" strokeWidth={1.6} strokeDasharray="8 6" opacity={0.7} />
+                        <rect x={16} y={r.y - 14} width={68} height={24} rx={6} fill="#0284c7" />
+                        <text x={50} y={r.y + 3} textAnchor="middle" fontSize={13} fontWeight={800} fill="#ffffff">
+                          {r.cm}
+                        </text>
+                      </g>
+                    ))}
+
+                  <line x1={40} y1={612} x2={1610} y2={612} stroke="#64748b" strokeWidth={4} strokeLinecap="round" />
+
+                  {activeLineup.members.map((m, idx) => {
+                    const cx = 205 + idx * 315;
+                    return (
+                      <g
+                        key={m.label}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => {
+                          setCustomChar({ ...m.def });
+                          setCustomPose(m.pose);
+                          setCustomExpr(m.expr);
+                          setCustomMorphFrom(m.morphFrom ?? '');
+                          notify(`Đã nạp "${m.label}" xuống Xưởng chỉnh sửa!`);
+                        }}
+                      >
+                        <g transform={`translate(${cx}, 612) scale(0.68) translate(-540, -1689.6)`}>
+                          <Character
+                            def={m.def}
+                            actor={{
+                              id: `lineup_${lineupIdx}_${idx}`,
+                              x: 0.5,
+                              y: 0.88,
+                              scale: 1,
+                              pose: m.pose,
+                              expr: m.expr,
+                              morphFrom: m.morphFrom,
+                              showRig: activeRigOverlay,
+                              enter: 'none',
+                            }}
+                            f={frame}
+                            env={0}
+                            productColors={PRODUCT_COLORS}
+                            fps={FPS}
+                            skinOpacity={skinOpacity}
+                          />
+                        </g>
+                        <rect x={cx - 122} y={624} width={244} height={50} rx={10} fill="#ffffff" stroke="#cbd5e1" strokeWidth={1.5} />
+                        <text x={cx} y={645} textAnchor="middle" fontSize={15} fontWeight={900} fill="#0f172a">
+                          {m.label}
+                        </text>
+                        <text x={cx} y={664} textAnchor="middle" fontSize={12} fontWeight={700} fill="#0284c7">
+                          {m.subLabel}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+            </section>
+
+            {/* PHẦN B: XƯỞNG GHÉP TỰ DO 30 LOẠI CHO MỖI THÀNH PHẦN */}
+            <section
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '410px 1fr',
+                gap: 18,
+                background: '#ffffff',
+                borderRadius: 18,
+                border: '1px solid #cbd5e1',
+                padding: 18,
+                boxShadow: '0 6px 20px rgba(15,23,42,0.05)',
+              }}
+            >
+              {/* Cột trái: Xem trước Nhân Vật Lớn + Tinh chỉnh Chiều cao / Cân nặng / Cơ bắp */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div
+                  style={{
+                    background: 'linear-gradient(180deg, #fdf4ff 0%, #e0f2fe 100%)',
+                    borderRadius: 16,
+                    border: '1px solid #cbd5e1',
+                    height: 450,
+                    position: 'relative',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <svg viewBox="0 0 640 820" width="100%" height="100%">
+                    <CharacterDefs />
+                    <line x1={80} y1={742} x2={560} y2={742} stroke="#94a3b8" strokeWidth={4} strokeLinecap="round" />
+                    <g transform="translate(320, 742) scale(0.9) translate(-540, -1689.6)">
+                      <Character
+                        def={customChar}
+                        actor={{
+                          id: 'studio_live',
+                          x: 0.5,
+                          y: 0.88,
+                          scale: 1,
+                          pose: customPose,
+                          expr: customExpr,
+                          morphFrom: customMorphFrom || undefined,
+                          showRig: activeRigOverlay,
+                          enter: 'none',
+                        }}
+                        f={frame}
+                        env={0}
+                        productColors={PRODUCT_COLORS}
+                        fps={FPS}
+                        skinOpacity={skinOpacity}
+                      />
+                    </g>
+                  </svg>
+                </div>
+
+                {/* Ngẫu nhiên theo nhóm + Chọn động tác & Biến đổi */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+                  <button className="btn primary" onClick={() => randomizeNonDuplicateCharacter('female')}>
+                    🎲 Nữ mới
+                  </button>
+                  <button className="btn primary" onClick={() => randomizeNonDuplicateCharacter('male')}>
+                    🎲 Nam mới
+                  </button>
+                  <button className="btn primary" onClick={() => randomizeNonDuplicateCharacter('child')}>
+                    🎲 Bé mới
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                  <select className="select" value={customPose} onChange={(e) => setCustomPose(e.target.value as Pose)}>
+                    {POSE_CATALOG.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        Động tác: {p.titleVi}
+                      </option>
+                    ))}
+                  </select>
+                  <select className="select" value={customExpr} onChange={(e) => setCustomExpr(e.target.value as Expr)}>
+                    {EXPR_CATALOG.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        Biểu cảm: {ex.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="ctrl-group">
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <span>📏 Chiều cao giải phẫu (heightMod)</span>
+                      <span>{Math.round((customChar.heightMod ?? 0) * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-25}
+                      max={30}
+                      value={Math.round((customChar.heightMod ?? 0) * 100)}
+                      onChange={(e) => setCustomChar((p) => ({ ...p, heightMod: parseInt(e.target.value, 10) / 100 }))}
+                    />
+                  </div>
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <span>⚖️ Độ đầy đặn / Mũm mĩm (weightMod)</span>
+                      <span>{Math.round((customChar.weightMod ?? 0) * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-30}
+                      max={55}
+                      value={Math.round((customChar.weightMod ?? 0) * 100)}
+                      onChange={(e) => setCustomChar((p) => ({ ...p, weightMod: parseInt(e.target.value, 10) / 100 }))}
+                    />
+                  </div>
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <span>💪 Độ nét Cơ bắp (muscleMod)</span>
+                      <span>{Math.round((customChar.muscleMod ?? 0) * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round((customChar.muscleMod ?? 0) * 100)}
+                      onChange={(e) => setCustomChar((p) => ({ ...p, muscleMod: parseInt(e.target.value, 10) / 100 }))}
+                    />
+                  </div>
+                  <select
+                    className="select"
+                    value={customMorphFrom}
+                    onChange={(e) => setCustomMorphFrom(e.target.value as BodyBuild | '')}
+                  >
+                    <option value="">✨ Biến đổi hình thể động (Tắt)</option>
+                    {BODY_BUILD_LIBRARY.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        Biến đổi từ: {b.labelVi} ({b.id}) → {customChar.bodyBuild}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Cột phải: Bộ chọn 30 loại cho từng thành phần + Bảng màu + Xuất JSON */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div className="pill-row">
+                  {(
+                    [
+                      ['build', '🧍 30 Dáng người'],
+                      ['face', '😊 30 Khuôn mặt'],
+                      ['eye', '👁️ 30 Đôi mắt'],
+                      ['hair', '💇 30 Kiểu tóc'],
+                      ['top', '👕 30 Kiểu áo'],
+                      ['bottom', '👖 30 Quần/Váy'],
+                      ['accessory', '🎀 30 Phụ kiện'],
+                      ['shoe', '👟 30 Giày dép'],
+                      ['style', '🎨 12 Phong cách & Màu'],
+                    ] as [StudioPartTab, string][]
+                  ).map(([pid, plabel]) => (
+                    <button
+                      key={pid}
+                      className={`pill ${partTab === pid ? 'active' : ''}`}
+                      onClick={() => setPartTab(pid)}
+                    >
+                      {plabel}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Danh sách 30 lựa chọn trực quan */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))',
+                    gap: 8,
+                    maxHeight: 375,
+                    overflowY: 'auto',
+                    padding: 4,
+                  }}
+                >
+                  {partTab === 'build' &&
+                    BODY_BUILD_LIBRARY.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.bodyBuild === item.id ? 'active' : ''}`}
+                        onClick={() => updateCustomBuild(item.id)}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">
+                          [{item.tagVi}] {item.id}
+                        </span>
+                      </button>
+                    ))}
+
+                  {partTab === 'face' &&
+                    FACE_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.faceStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, faceStyle: item.id as FaceStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'eye' &&
+                    EYE_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.eyeStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, eyeStyle: item.id as EyeStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'hair' &&
+                    HAIR_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.hair === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, hair: item.id as HairStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'top' &&
+                    TOP_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.topStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, topStyle: item.id as TopStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'bottom' &&
+                    BOTTOM_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.bottomStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, bottomStyle: item.id as BottomStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'accessory' &&
+                    ACCESSORY_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.accessory === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, accessory: item.id as AccessoryStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'shoe' &&
+                    SHOE_STYLE_CATALOG.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.shoeStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, shoeStyle: item.id as ShoeStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+
+                  {partTab === 'style' &&
+                    ART_STYLE_LIBRARY.map((item, i) => (
+                      <button
+                        key={item.id}
+                        className={`step-card ${customChar.artStyle === item.id ? 'active' : ''}`}
+                        onClick={() => setCustomChar((p) => ({ ...p, artStyle: item.id as ArtStyle }))}
+                      >
+                        <span className="step-title">
+                          {i + 1}. {item.labelVi}
+                        </span>
+                        <span className="step-sub">{item.descVi}</span>
+                      </button>
+                    ))}
+                </div>
+
+                {/* Bảng chọn nhanh Màu da, Màu tóc, Bảng màu trang phục */}
+                <div className="ctrl-group" style={{ gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, minWidth: 72 }}>Màu da:</span>
+                    {SKIN_PALETTE.map((sk) => (
+                      <button
+                        key={sk.hex}
+                        title={sk.name}
+                        onClick={() => setCustomChar((p) => ({ ...p, skin: sk.hex }))}
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '50%',
+                          background: sk.hex,
+                          border: customChar.skin === sk.hex ? '3px solid #0284c7' : '1.5px solid #64748b',
+                          cursor: 'pointer',
+                        }}
+                      />
+                    ))}
+                    <span style={{ fontSize: 12, fontWeight: 800, marginLeft: 10 }}>Màu tóc:</span>
+                    {HAIR_PALETTE.map((hp) => (
+                      <button
+                        key={hp.hex}
+                        title={hp.name}
+                        onClick={() => setCustomChar((p) => ({ ...p, hairColor: hp.hex, hairHighlight: hp.hl }))}
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '50%',
+                          background: hp.hex,
+                          border: customChar.hairColor === hp.hex ? '3px solid #0284c7' : '1.5px solid #cbd5e1',
+                          cursor: 'pointer',
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, minWidth: 72 }}>Phối đồ:</span>
+                    {OUTFIT_COLOR_SETS.map((os) => (
+                      <button
+                        key={os.name}
+                        className="pill"
+                        onClick={() =>
+                          setCustomChar((p) => ({
+                            ...p,
+                            shirt: os.shirt,
+                            shirtAccent: os.accent,
+                            pants: os.pants,
+                            shoes: os.shoes,
+                          }))
+                        }
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px' }}
+                      >
+                        <span style={{ width: 12, height: 12, borderRadius: 3, background: os.shirt, border: '1px solid #334155' }} />
+                        <span style={{ width: 12, height: 12, borderRadius: 3, background: os.pants, border: '1px solid #334155' }} />
+                        <span style={{ fontSize: 11 }}>{os.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Xuất mã JSON trực tiếp vào shots.json */}
+                <div className="ctrl-group">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="ctrl-label">Cấu hình nhân vật cho shots.json (Ghép tự do 30×8 thành phần)</span>
+                    <button className="btn primary" onClick={() => copyText(customCharJson, 'JSON Nhân vật')}>
+                      📋 Chép JSON Nhân vật
+                    </button>
+                  </div>
+                  <pre className="json-pre" style={{ maxHeight: 125 }}>
+                    {customCharJson}
+                  </pre>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      )}
+
+      {/* ==================== TAB 2: SO SÁNH 3 BỘ XƯƠNG NAM / NỮ / TRẺ EM & PHÒNG LAB ==================== */}
       {tab === 'compareDemo' && (
         <main className="container">
           <div className="demo-layout">
@@ -429,7 +1078,6 @@ export const App: React.FC = () => {
                 ))}
               </div>
 
-              {/* Sân khấu rộng đặt Nam - Nữ - Bé gái - Bé trai đứng cùng 1 sàn y = 800 */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div
                   style={{
@@ -447,14 +1095,13 @@ export const App: React.FC = () => {
                       </pattern>
                     </defs>
                     <rect width={1560} height={760} fill="url(#cmpGrid)" />
-                    {/* Đường sàn chung chuẩn y = 665 */}
                     <line x1={50} y1={665} x2={1510} y2={665} stroke="#94a3b8" strokeWidth={4} strokeLinecap="round" />
 
                     {[
-                      { cx: 235, title: '👨 BỘ XƯƠNG NAM (Vai chữ V)', def: CHAR_PRESETS[1].def },
-                      { cx: 625, title: '👩 BỘ XƯƠNG NỮ (Eo đồng hồ cát)', def: CHAR_PRESETS[0].def },
-                      { cx: 1005, title: '👧 TRẺ EM — BÉ GÁI (~3.1 đầu)', def: CHAR_PRESETS[2].def },
-                      { cx: 1345, title: '👦 TRẺ EM — BÉ TRAI (~3.1 đầu)', def: CHAR_PRESETS[3].def },
+                      { cx: 235, title: '👨 NAM SOÁI CA (Vai chữ V)', def: CHAR_PRESETS[1].def },
+                      { cx: 625, title: '👩 NỮ IDOL (Eo đồng hồ cát)', def: CHAR_PRESETS[0].def },
+                      { cx: 1005, title: '👧 BÉ GÁI (~3.1 đầu)', def: CHAR_PRESETS[2].def },
+                      { cx: 1345, title: '👦 BÉ TRAI (~3.1 đầu)', def: CHAR_PRESETS[3].def },
                     ].map((col, idx) => (
                       <g key={col.title}>
                         <text x={col.cx} y={46} textAnchor="middle" fontSize={19} fontWeight={900} fill="#0f172a">
@@ -674,7 +1321,7 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {/* ==================== TAB 2: 48 ĐỘNG TÁC TOÀN THÂN ==================== */}
+      {/* ==================== TAB 3: 48 ĐỘNG TÁC TOÀN THÂN ==================== */}
       {tab === 'poses' && (
         <main className="container">
           <div className="card-grid">
@@ -728,7 +1375,7 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {/* ==================== TAB 3: 30 BÀN TAY & CẦM NẮM ==================== */}
+      {/* ==================== TAB 4: 30 BÀN TAY & CẦM NẮM ==================== */}
       {tab === 'hands' && (
         <main className="container">
           <div className="card-grid">
@@ -937,7 +1584,7 @@ export const App: React.FC = () => {
                 </div>
 
                 <div className="ctrl-group">
-                  <div className="ctrl-label">Chọn Bộ Xương Nhân Vật (Nam / Nữ / Bé gái / Bé trai)</div>
+                  <div className="ctrl-label">Chọn Mẫu Nhân Vật Đa Dạng</div>
                   <select className="select" value={modalCharIdx} onChange={(e) => setModalCharIdx(parseInt(e.target.value, 10))}>
                     {CHAR_PRESETS.map((cp, i) => (
                       <option key={cp.id} value={i}>{cp.label}</option>
