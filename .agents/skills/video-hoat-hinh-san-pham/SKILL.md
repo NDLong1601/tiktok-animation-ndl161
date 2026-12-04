@@ -54,8 +54,14 @@ Code nằm ở repo `ndlong1601/tiktok-animation-ndl161` (Remotion + Python) t�
     - Cảnh biến đổi cao dần trực tiếp trước mắt người xem: `{ "id": "nam", "x": 0.5, "morphFrom": "maleShort", "build": "maleTall", "pose": "celebrate", "expr": "happy", "glow": true }`
     - Tương tự cho giảm cân (`"morphFrom": "femalePlus", "build": "femaleSlim"`), giảm bụng bia (`"morphFrom": "maleDadBod", "build": "maleFit"`), tăng cơ (`"morphFrom": "maleSkinny", "build": "maleMuscular"`).
 - **Cảnh đầu là hook**: `closeup` mặt nhân vật, có `glow`/`sparkle`/`sunrays` và nhãn chữ ngắn.
-- **Sản phẩm & CTA**: khi nhắc "sản phẩm này / em này" dùng `studio` + `product: {mode: "hero"}` + `bubbles` + `flash`. Cảnh cuối CTA dùng `product: {mode: "card"}` + `fx: ["cart"]` + `pose: "pointDown"` + nhãn `"bấm giỏ hàng"`.
-- **Nhãn chữ** (`label`): chữ thường, 1–4 từ, đặt `y` 0.12–0.2. Phụ đề nằm ở `y` 0.69 nên mặt nhân vật phải ở trên 0.6 hoặc dưới 0.8. Không dùng emoji trong `label`/`badge`.
+- **Sản phẩm & CTA (Chuẩn vùng an toàn TikTok 1080×1920 — không bị giao diện TikTok che)**:
+  - Khi nhắc "sản phẩm này / em này" dùng `studio` + `product: {mode: "hero", y: 0.42}` + `bubbles` + `flash`.
+  - **Cảnh cuối CTA giỏ hàng**: tuyệt đối tránh vùng đáy `y > 0.74` (nơi TikTok đặt giỏ hàng vàng thật, `@ten_kenh`, caption mô tả, thanh nhạc) và cột phải `x > 0.80` (tim/bình luận/chia sẻ). Cấu hình chuẩn:
+    - `product: { "mode": "card", "x": 0.46, "y": 0.22, "scale": 1.12 }`
+    - `actors: [{ "id": "...", "x": 0.67, "y": 0.74, "scale": 0.85, "pose": "pointDown", "expr": "happy" }]`
+    - `fx: ["bubbles", "cart"]` (nút `GIỎ HÀNG` + mũi tên đỏ động tại `y ≈ 0.63..0.71` chỉ thẳng xuống giỏ hàng thật của TikTok)
+    - `label: { "text": "bấm giỏ hàng", "x": 0.25, "y": 0.58 }`
+- **Nhãn chữ (`label`) & Phụ đề (`captions`)**: nhãn chữ thường, 1–4 từ, đặt `y` 0.12–0.2. Phụ đề mặc định nằm ở `y: 0.63` (và tự nâng lên `0.37` khi cảnh có `fx: ["cart"]`), không dùng emoji trong `label`/`badge`.
 
 ## Thư viện 30 loại cho mỗi thành phần (Ghép tự do trong `characters`)
 

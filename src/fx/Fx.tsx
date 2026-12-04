@@ -118,10 +118,64 @@ export const FxLayer: React.FC<{ fx: Fx[]; f: number; n: number; seed: number }>
           );
         }
         case 'cart': {
-          const b = Math.abs(Math.sin(f / 6)) * 26;
+          // Đặt trong vùng an toàn TikTok (x ≈ 250, y = 1165..1365, hoàn toàn phía trên vùng chữ/tên kênh/thanh nhạc y > 1400)
+          // và chỉ thẳng xuống đúng vị trí nút Giỏ Hàng Vàng TikTok Shop góc dưới trái!
+          const b = Math.abs(Math.sin(f / 5.5)) * 22;
+          const pulse = 1 + Math.sin(f / 4.5) * 0.05;
           return (
-            <g key={k} transform={`translate(140,${1700 + b})`}>
-              <polygon points="-24,-90 24,-90 24,-20 52,-20 0,40 -52,-20 -24,-20" fill="#ff3b5c" stroke="#fff" strokeWidth={7} strokeLinejoin="round" />
+            <g key={k} transform="translate(260, 1215)">
+              {/* Vòng sáng lan tỏa thu hút ánh nhìn */}
+              <rect
+                x={-175 * pulse}
+                y={-56 * pulse}
+                width={350 * pulse}
+                height={112 * pulse}
+                rx={56}
+                fill="#ffb703"
+                opacity={0.26}
+              />
+              {/* Nút Giỏ Hàng Vàng Cam nổi bật */}
+              <g transform={`scale(${pulse})`}>
+                <rect
+                  x={-160}
+                  y={-46}
+                  width={320}
+                  height={92}
+                  rx={46}
+                  fill="#ffb703"
+                  stroke="#ffffff"
+                  strokeWidth={7}
+                  style={{ filter: 'drop-shadow(0 10px 18px rgba(0,0,0,0.25))' }}
+                />
+                {/* Biểu tượng xe đẩy giỏ hàng bên trái */}
+                <g transform="translate(-96, 0)" fill="none" stroke="#1f2937" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx={-6} cy={22} r={5} fill="#1f2937" />
+                  <circle cx={18} cy={22} r={5} fill="#1f2937" />
+                  <path d="M-28,-20 L-16,-20 L-8,10 L22,10 L28,-10 L-12,-10" />
+                </g>
+                <text
+                  x={26}
+                  y={11}
+                  textAnchor="middle"
+                  fontSize={34}
+                  fontWeight={900}
+                  fill="#111827"
+                  fontFamily="BVP-Vi, BVP-Latin, sans-serif"
+                >
+                  GIỎ HÀNG
+                </text>
+              </g>
+              {/* Mũi tên đỏ nhấp nhô chỉ thẳng xuống vị trí giỏ hàng thật của TikTok ở y ≈ 1410 */}
+              <g transform={`translate(-35, ${72 + b})`}>
+                <polygon
+                  points="-22,0 22,0 22,38 46,38 0,84 -46,38 -22,38"
+                  fill="#ff2a55"
+                  stroke="#ffffff"
+                  strokeWidth={6.5}
+                  strokeLinejoin="round"
+                  style={{ filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.28))' }}
+                />
+              </g>
             </g>
           );
         }

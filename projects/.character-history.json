@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "project": "awsooyor-sua-rua-mat",
+      "updatedAt": "2026-12-04T17:59:37.771Z",
+      "visualStyle": "idolGlow",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "female|femaleBalanced|dimpleSweet|sparkleBig|longWavy|cardigan|pleatedSkirt|hairClipDuo|#ff758f|#523426",
+          "hair": "longWavy",
+          "topStyle": "cardigan",
+          "faceStyle": "dimpleSweet",
+          "eyeStyle": "sparkleBig",
+          "bodyBuild": "femaleBalanced",
+          "shirt": "#ff758f"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "male|maleBalanced|boyishFresh|cleanBoy|commaHair|varsityJacket|cuffedJeans|none|#2563eb|#231b24",
+          "hair": "commaHair",
+          "topStyle": "varsityJacket",
+          "faceStyle": "boyishFresh",
+          "eyeStyle": "cleanBoy",
+          "bodyBuild": "maleBalanced",
+          "shirt": "#2563eb"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "male|maleAthletic|athleticCut|sportyFierce|undercutQuiff|hoodie|joggerTrack|neckHeadphones|#f97316|#2b1d14",
+          "hair": "undercutQuiff",
+          "topStyle": "hoodie",
+          "faceStyle": "athleticCut",
+          "eyeStyle": "sportyFierce",
+          "bodyBuild": "maleAthletic",
+          "shirt": "#f97316"
+        },
+        {
+          "id": "crush",
+          "signature": "male|maleTall|koreanIdol|gentlemanWarm|middlePartCurtain|sweaterVest|tailoredSlacks|roundGlasses|#0d9488|#34221b",
+          "hair": "middlePartCurtain",
+          "topStyle": "sweaterVest",
+          "faceStyle": "koreanIdol",
+          "eyeStyle": "gentlemanWarm",
+          "bodyBuild": "maleTall",
+          "shirt": "#0d9488"
+        }
+      ]
+    }
+  ]
+}

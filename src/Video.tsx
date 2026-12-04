@@ -36,7 +36,9 @@ export const FONT = 'BVP-Vi, BVP-Latin, sans-serif';
 const LabelView: React.FC<{ shot: Shot; f: number }> = ({ shot, f }) => {
   const l = { ...shot.label!, text: noEmoji(shot.label!.text) };
   const p = interpolate(f, [2, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const half = Math.min(W / 2 - 40, l.text.length * 84 * 0.29);
+  const isCart = Boolean(shot.fx?.includes('cart'));
+  const fs = isCart ? 64 : 84;
+  const half = Math.min(W / 2 - 40, l.text.length * fs * 0.28);
   const x = Math.min(W - 40 - half, Math.max(40 + half, l.x * W)), y = l.y * H;
   const tx = (l.tx ?? l.x) * W, ty = (l.ty ?? l.y + 0.06) * H;
   return (
@@ -44,7 +46,7 @@ const LabelView: React.FC<{ shot: Shot; f: number }> = ({ shot, f }) => {
       {l.tx !== undefined && (
         <line x1={x} y1={y + 18} x2={x + (tx - x) * p} y2={y + 18 + (ty - y - 18) * p} stroke="#fff" strokeWidth={6} strokeLinecap="round" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,.5))' }} />
       )}
-      <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={84} fill="#fff" stroke="#1f1f1f" strokeWidth={14} paintOrder="stroke" strokeLinejoin="round">
+      <text x={x} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={fs} fill="#fff" stroke="#1f1f1f" strokeWidth={isCart ? 12 : 14} paintOrder="stroke" strokeLinejoin="round">
         {l.text}
       </text>
     </g>
@@ -203,7 +205,7 @@ const buildChunks = (tl: Timeline, maxWords: number) => {
   return chunks;
 };
 
-const Captions: React.FC<{ tl: Timeline; spec: Spec }> = ({ tl, spec }) => {
+const Captions: React.FC<{ tl: Timeline; spec: Spec; shots: Shot[] }> = ({ tl, spec, shots }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -220,14 +222,18 @@ const Captions: React.FC<{ tl: Timeline; spec: Spec }> = ({ tl, spec }) => {
   const chunk = chunks[ci];
   const cs = words[chunk[0]].s;
   const pop = interpolate(t - cs, [0, 0.12], [0.85, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  // Ở cảnh cuối CTA có hiệu ứng giỏ hàng ('cart'), tự nâng phụ đề lên 0.345 (giữa thẻ sản phẩm và đầu nhân vật)
+  const activeShot = shots.find((s) => t >= s.start && t < s.end);
+  const hasCartCta = Boolean(activeShot?.fx?.includes('cart'));
+  const capY = hasCartCta ? 0.345 : (cfg.y ?? 0.68);
   return (
     <AbsoluteFill style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
-      <div style={{ position: 'absolute', top: (cfg.y ?? 0.7) * H, width: W - 120, textAlign: 'center', transform: `scale(${pop})`, fontFamily: FONT, fontWeight: 900, fontSize: 84, lineHeight: 1.12, textTransform: 'uppercase', letterSpacing: 1 }}>
+      <div style={{ position: 'absolute', top: capY * H, width: W - 180, left: 60, textAlign: 'center', transform: `scale(${pop})`, fontFamily: FONT, fontWeight: 900, fontSize: 80, lineHeight: 1.12, textTransform: 'uppercase', letterSpacing: 1 }}>
         {chunk.map((wi) => {
           const w = words[wi];
           const on = t >= w.s;
           return (
-            <span key={wi} style={{ color: on ? cfg.highlight ?? '#FFE14D' : '#ffffff', WebkitTextStroke: '14px #111', paintOrder: 'stroke fill', margin: '0 18px', display: 'inline-block' }}>
+            <span key={wi} style={{ color: on ? cfg.highlight ?? '#FFE14D' : '#ffffff', WebkitTextStroke: '14px #111', paintOrder: 'stroke fill', margin: '0 16px', display: 'inline-block' }}>
               {w.w}
             </span>
           );
@@ -254,7 +260,7 @@ export const ProductVideo: React.FC<VideoProps> = (props) => {
           </Sequence>
         );
       })}
-      {spec.captions?.enabled !== false && <Captions tl={timeline} spec={spec} />}
+      {spec.captions?.enabled !== false && <Captions tl={timeline} spec={spec} shots={shots} />}
       <Audio src={staticFile(`projects/${project}/${timeline.voice}`)} />
       {buildCues(spec, shots).map((c, i) => (
         <Sequence key={'sfx' + i} from={Math.round(c.t * fps)} layout="none">

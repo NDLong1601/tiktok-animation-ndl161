@@ -81,7 +81,7 @@
       "shoes": "#1e293b"
     }
   },
-  "captions": { "enabled": true, "maxWords": 4, "y": 0.69 },
+  "captions": { "enabled": true, "maxWords": 4, "y": 0.68 },
   "shots": [
     {
       "start": 0.0, "end": 1.3, "scene": "closeup", "tint": "#ffe3a8", "note": "Hook: làn da phát sáng",
@@ -207,11 +207,11 @@
       "product": { "mode": "hero", "y": 0.42 }, "badge": "ƯU ĐÃI", "fx": ["bubbles", "flash"]
     },
     {
-      "start": 30.7, "end": 33.4, "scene": "studio", "tint": "#8fd0f5", "note": "đừng tiếc - CTA giỏ hàng",
+      "start": 30.7, "end": 33.4, "scene": "studio", "tint": "#8fd0f5", "note": "đừng tiếc - CTA giỏ hàng chuẩn Safe-Zone TikTok",
       "camera": { "zoom": [1.0, 1.04] },
-      "product": { "mode": "card", "x": 0.5, "y": 0.28, "scale": 1.42 },
-      "actors": [{ "id": "me", "x": 0.74, "y": 0.89, "scale": 0.96, "pose": "pointDown", "expr": "happy" }],
-      "fx": ["bubbles", "cart"], "label": { "text": "bấm giỏ hàng", "x": 0.28, "y": 0.86 }
+      "product": { "mode": "card", "x": 0.47, "y": 0.20, "scale": 1.06 },
+      "actors": [{ "id": "me", "x": 0.69, "y": 0.75, "scale": 0.82, "pose": "pointDown", "expr": "happy" }],
+      "fx": ["bubbles", "cart"], "label": { "text": "bấm giỏ hàng", "x": 0.24, "y": 0.58 }
     }
   ]
 }
