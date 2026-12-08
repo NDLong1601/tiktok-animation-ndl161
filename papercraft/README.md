@@ -19,6 +19,7 @@ papercraft/
   scripts/subtitles.py   timeline.json -> phụ đề ASS chạy chữ, 1 dòng
   scripts/music.py       nhạc nền kit/music/*.mp3: lặp crossfade, hạ khi voice nói
   scripts/sfx.py         film.json -> hiệu ứng âm thanh (public/sfx) trộn dưới voice
+  scripts/deliver.py     thư mục giao hàng: video-giay.mp4, anh-bia.jpg, xem-truoc/, kich-ban/
   films/<ten>/           index.html (chép từ films/awsooyor), film.json, ảnh sản phẩm đã tách nền
 ```
 
@@ -37,6 +38,7 @@ papercraft/
 - `moves`: `{ "id", "t", "dur", "from": [dx, dz] hoặc "to": [dx, dz], "style": "walk" | "glide" | "hop" }`:
   nhân vật đi bộ (nhún theo bước), trượt, nhảy; `from` là đi vào từ chỗ khác về vị trí gốc.
 - `idle`: `{ "id": { "bob": độ cao, "hz": nhịp, "sway": góc lắc } }`: bong bóng, giọt nước lơ lửng, sản phẩm lắc nhẹ.
+- `cover`: `{ "t": giây, "title": "2–4 từ", "sub": "tên sản phẩm" }` cho ảnh bìa (deliver.py).
 - `light` + `lightTo`: chuyển sáng ngày sang tối theo mốc giây (ví dụ "mỗi ngày hai lần").
 
 ## Chạy
@@ -53,6 +55,8 @@ ffmpeg -i papercraft/films/<ten>/frames/film.mp4 -vf "ass=sub.ass:fontsdir=paper
 python papercraft/scripts/sfx.py papercraft/films/<ten>/film.json co-phu-de.mp4 video-giay.mp4
 # nhạc nền (mặc định energetic, hoặc --music papercraft/kit/music/melodic.mp3)
 python papercraft/scripts/music.py video-giay.mp4 video-giay-nhac.mp4
+# thư mục giao hàng + ảnh bìa
+python papercraft/scripts/deliver.py papercraft/films/<ten>/film.json video-giay-nhac.mp4 projects/<ten>/timeline.json <thư mục đầu vào>/video-giay
 ```
 
 Trong cloud (không GPU) đặt `PAPERCRAFT_SWIFTSHADER=1` và `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`;

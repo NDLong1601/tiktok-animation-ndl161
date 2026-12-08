@@ -41,7 +41,17 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
 10. **Nhạc nền** (Thuann đã chọn bản energetic, âm lượng -11 dB): `python3 papercraft/scripts/music.py video-giay.mp4 video-giay-nhac.mp4` (mặc định
    `papercraft/kit/music/energetic.mp3`: lặp có crossfade cho đủ độ dài, nhỏ hơn khoảng 11 dB, tự hạ khi voice nói).
    Bản êm hơn: `--music papercraft/kit/music/melodic.mp3`. Chạy bước này sau cùng.
-11. **Giao hàng**: chép bản có nhạc về thư mục đầu vào với tên `video-giay.mp4`, gửi kèm 2–3 khung hình.
+11. **Giao hàng** (ảnh bìa + thư mục chuẩn): `python3 papercraft/scripts/deliver.py papercraft/films/<ten>/film.json video-giay-nhac.mp4 projects/<ten>/timeline.json <thư mục đầu vào>/video-giay`
+   tạo đúng cấu trúc sau, rồi gửi `anh-bia.jpg` và 1–2 ảnh xem trước cho Thuann:
+
+```
+<thư mục đầu vào>/video-giay/
+  video-giay.mp4        1080x1920, 30 fps, H.264 + AAC (voice, phụ đề 1 dòng, SFX, nhạc nền)
+  anh-bia.jpg           ảnh bìa 1080x1920: khung hình đẹp nhất + tiêu đề giấy cắt (dùng làm cover TikTok)
+  xem-truoc/01..03.jpg  khung mở đầu, khung sản phẩm, khung kêu gọi mua
+  kich-ban/film.json    kịch bản cảnh để dựng lại hoặc sửa
+  kich-ban/loi-thoai.txt lời thoại kèm mốc giây
+```
 
 ## Viết film.json
 
@@ -66,6 +76,8 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
 - **shots**: nối liền nhau (`start` cảnh sau = `end` cảnh trước), mỗi cảnh 2–4,5 giây theo câu (giấy cần khoảng 1 giây
   để bật lên và đứng yên nên không cắt nhanh như skill 2.5D). Mỗi cảnh một chuyển động camera: `dist` [đầu, cuối]
   (22–38), `azim` trong ±0.2 (các tấm giấy quay mặt về camera), `pitch` 32–42, `target` [dx, y, dz] hoặc [[đầu], [cuối]].
+- **cover**: `{ "t": giây, "title": "2–4 từ", "sub": "tên sản phẩm" }` cho ảnh bìa: chọn mốc sản phẩm đứng giữa khung,
+  nhân vật vui; title là lợi ích chính (in hoa tự động). Thiếu cover thì deliver.py lấy cảnh đầu có product.
 - **light** + **lightTo**: `[[t, k], ...]` chuyển dần sang "night" hoặc "dusk" (ví dụ câu "mỗi ngày hai lần").
 
 ## Quy tắc khung hình 9:16
