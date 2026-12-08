@@ -283,6 +283,45 @@ for (const ev of FILM.events) {
   });
   if (ev.down) H.cue(ev.t + 1.4, () => ev.down.forEach((id) => { if (handles[id].open === 0) handles[id].group.visible = false; }));
 }
+// movement: a prop travels across the page (walk, glide, hop) and idles (bob, sway), all a function of the film time
+// (stateless, so every capture replays the same). film.json "moves": [{ id, t, dur, from: [dx, dz] | to: [dx, dz],
+// style: walk | glide | hop, steps, height }] (from/to are offsets from the prop's home, the other end is its current
+// place) and "idle": { id: { bob, hz, sway, phase } }
+const MOVES = (FILM.moves || []).slice().sort((a, b) => a.t - b.t), IDLE = FILM.idle || {};
+for (const m of MOVES) if (!handles[m.id]) throw new Error('film.json moves: no prop ' + m.id);
+const home = Object.fromEntries(Object.entries(handles).map(([id, h]) => [id, h.group.position.clone()]));
+const baseYaw = Object.fromEntries(Object.entries(handles).map(([id, h]) => [id, h.group.rotation.y]));
+const startOf = {};      // where each prop stands before its first move: a "from" move starts it away from home
+for (const m of MOVES) if (startOf[m.id] == null) startOf[m.id] = m.from ? [m.from[0], m.from[1]] : [0, 0];
+const placeAt = (id, t) => {
+  let at = startOf[id] || [0, 0], y = 0, roll = 0;
+  for (const m of MOVES) {
+    if (m.id !== id || t < m.t) continue;
+    const a = m.from && m === MOVES.find((q) => q.id === id) ? m.from : at, b = m.to || (m.from ? [0, 0] : at);
+    const u = Math.min(1, (t - m.t) / (m.dur || 1)), e = m.style === 'hop' ? u : u * u * (3 - 2 * u);
+    const pos = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+    if (u < 1) {
+      if (m.style === 'walk') { const st = m.steps || Math.max(2, Math.round((m.dur || 1) * 3.2)), ph = u * st * Math.PI; y = Math.abs(Math.sin(ph)) * (m.height ?? 0.22); roll = Math.sin(ph) * 0.07; }
+      else if (m.style === 'hop') { const n = m.steps || 1, ph = u * n; y = Math.sin((ph % 1) * Math.PI) * (m.height ?? 1.0); }
+    }
+    at = u < 1 ? pos : b;
+    if (u < 1) return { at: pos, y, roll };
+  }
+  return { at, y, roll };
+};
+const moving = new Set([...MOVES.map((m) => m.id), ...Object.keys(IDLE)]);
+const applyMoves = (t) => {
+  for (const id of moving) {
+    const h = handles[id]; if (!h) continue;
+    const p = placeAt(id, t), I = IDLE[id], hz = I?.hz ?? 0.6, ph = I?.phase ?? id.length;
+    const bob = I?.bob ? (0.5 + 0.5 * Math.sin(t * hz * 6.283 + ph)) * I.bob : 0;
+    h.group.position.set(home[id].x + p.at[0], home[id].y + p.y + bob, home[id].z + p.at[1]);
+    h.group.rotation.z = p.roll;
+    h.group.rotation.y = baseYaw[id] + (I?.sway ? Math.sin(t * hz * 6.283 * 0.7 + ph) * I.sway : 0);
+  }
+};
+applyMoves(0); H.onStep((t) => applyMoves(t)); H.onRestart(() => applyMoves(0));
+
 // light over time: keys [t, k] toward FILM.lightTo (night, dusk), linear between keys
 const LK = FILM.light || [];
 if (LK.length) H.onStep((t) => {

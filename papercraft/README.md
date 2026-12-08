@@ -33,6 +33,9 @@ papercraft/
   Món chỉ xuất hiện khi được `up`, và biến mất sau khi `down` nằm xuống.
 - `shots`: mỗi cảnh một khu và một chuyển động camera (`dist`, `azim`, `pitch`, `target` có thể là [đầu, cuối]).
   Giữ `azim` trong khoảng ±0.2 (các tấm bìa quay mặt về +z).
+- `moves`: `{ "id", "t", "dur", "from": [dx, dz] hoặc "to": [dx, dz], "style": "walk" | "glide" | "hop" }`:
+  nhân vật đi bộ (nhún theo bước), trượt, nhảy; `from` là đi vào từ chỗ khác về vị trí gốc.
+- `idle`: `{ "id": { "bob": độ cao, "hz": nhịp, "sway": góc lắc } }`: bong bóng, giọt nước lơ lửng, sản phẩm lắc nhẹ.
 - `light` + `lightTo`: chuyển sáng ngày sang tối theo mốc giây (ví dụ "mỗi ngày hai lần").
 
 ## Chạy
