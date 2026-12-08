@@ -1,0 +1,1053 @@
+{
+ "duration": 32.97,
+ "product": {
+  "image": "product-cut.png",
+  "height": 8.5
+ },
+ "stations": {
+  "A": {
+   "x": 0,
+   "z": -36,
+   "kind": "meadow"
+  },
+  "B": {
+   "x": -26,
+   "z": -12,
+   "kind": "street"
+  },
+  "C": {
+   "x": 22,
+   "z": -14,
+   "kind": "pool"
+  },
+  "D": {
+   "x": -2,
+   "z": 12,
+   "kind": "room"
+  }
+ },
+ "props": [
+  {
+   "id": "sunA",
+   "type": "sun",
+   "at": "A",
+   "dx": -3.2,
+   "dz": -4.5,
+   "keep": 2.5
+  },
+  {
+   "id": "girlA",
+   "type": "girl",
+   "mood": "glow",
+   "at": "A",
+   "dx": 0,
+   "dz": 0,
+   "scale": 1.1
+  },
+  {
+   "id": "sA1",
+   "type": "sparkle",
+   "at": "A",
+   "dx": -2.2,
+   "dz": -1.2,
+   "s": 0.8
+  },
+  {
+   "id": "sA2",
+   "type": "sparkle",
+   "at": "A",
+   "dx": 2.3,
+   "dz": -0.8,
+   "s": 0.7
+  },
+  {
+   "id": "sA3",
+   "type": "sparkle",
+   "at": "A",
+   "dx": -1.4,
+   "dz": -2.2,
+   "s": 0.9
+  },
+  {
+   "id": "labA",
+   "type": "label",
+   "text": "da phát sáng",
+   "at": "A",
+   "dx": 0,
+   "dz": -4.5,
+   "high": 3.6,
+   "size": 0.8
+  },
+  {
+   "id": "boyA1",
+   "type": "boy",
+   "mood": "happy",
+   "at": "A",
+   "dx": 7.6,
+   "dz": 0.4
+  },
+  {
+   "id": "boyA2",
+   "type": "boy",
+   "mood": "happy",
+   "color": "#f2c95c",
+   "at": "A",
+   "dx": 11,
+   "dz": -0.8
+  },
+  {
+   "id": "prodMini",
+   "type": "product",
+   "height": 3.2,
+   "at": "A",
+   "dx": 9.3,
+   "dz": 1.6
+  },
+  {
+   "id": "labA2",
+   "type": "label",
+   "text": "âm thầm",
+   "at": "A",
+   "dx": 9.2,
+   "dz": -4.5,
+   "high": 3.6,
+   "size": 0.8
+  },
+  {
+   "id": "labA3",
+   "type": "label",
+   "text": "sạch sẽ, mịn màng",
+   "at": "A",
+   "dx": 9.2,
+   "dz": -4.5,
+   "high": 3.6,
+   "fg": "#3f8db0",
+   "size": 0.8
+  },
+  {
+   "id": "labA4",
+   "type": "label",
+   "text": "sáng mịn",
+   "at": "A",
+   "dx": 0,
+   "dz": -6.5,
+   "high": 3.4,
+   "size": 0.8
+  },
+  {
+   "id": "sA4",
+   "type": "sparkle",
+   "at": "A",
+   "dx": -1.6,
+   "dz": 1.4,
+   "s": 0.7
+  },
+  {
+   "id": "sA5",
+   "type": "sparkle",
+   "at": "A",
+   "dx": 1.8,
+   "dz": 1.0,
+   "s": 0.6
+  },
+  {
+   "id": "hB1",
+   "type": "house",
+   "at": "B",
+   "dx": -6.5,
+   "dz": -6.5,
+   "keep": 3.5
+  },
+  {
+   "id": "hB2",
+   "type": "house",
+   "color": "#7fa8c8",
+   "w": 5.2,
+   "at": "B",
+   "dx": 0,
+   "dz": -7.5,
+   "keep": 3.5
+  },
+  {
+   "id": "hB3",
+   "type": "house",
+   "color": "#e2a85a",
+   "at": "B",
+   "dx": 6.5,
+   "dz": -6.5,
+   "keep": 3.5
+  },
+  {
+   "id": "girlSad",
+   "type": "girl",
+   "mood": "oily",
+   "at": "B",
+   "dx": -1,
+   "dz": 0
+  },
+  {
+   "id": "girlShy",
+   "type": "girl",
+   "mood": "shy",
+   "at": "B",
+   "dx": -1,
+   "dz": 0.2
+  },
+  {
+   "id": "dB1",
+   "type": "dirt",
+   "w": 1.8,
+   "at": "B",
+   "dx": -3.4,
+   "dz": 0.8
+  },
+  {
+   "id": "dB2",
+   "type": "dirt",
+   "w": 1.5,
+   "at": "B",
+   "dx": 1.4,
+   "dz": 1.6
+  },
+  {
+   "id": "labB1",
+   "type": "label",
+   "text": "da bóng dầu",
+   "at": "B",
+   "dx": -0.7,
+   "dz": -4.5,
+   "high": 3.6,
+   "size": 0.8
+  },
+  {
+   "id": "boyB",
+   "type": "boy",
+   "mood": "happy",
+   "color": "#a99bd0",
+   "at": "B",
+   "dx": 3.6,
+   "dz": -0.3
+  },
+  {
+   "id": "heartB",
+   "type": "heart",
+   "at": "B",
+   "dx": 1.4,
+   "dz": -1.6,
+   "s": 0.8
+  },
+  {
+   "id": "labB2",
+   "type": "label",
+   "text": "xấu hổ!!",
+   "at": "B",
+   "dx": 1,
+   "dz": -4.5,
+   "high": 3.6,
+   "fg": "#e8463c",
+   "size": 0.8
+  },
+  {
+   "id": "prodC",
+   "type": "product",
+   "at": "C",
+   "dx": 0,
+   "dz": 0.4,
+   "keep": 2.5
+  },
+  {
+   "id": "boyC",
+   "type": "boy",
+   "mood": "happy",
+   "at": "C",
+   "dx": -5.2,
+   "dz": 1.2
+  },
+  {
+   "id": "girlC",
+   "type": "girl",
+   "mood": "happy",
+   "at": "C",
+   "dx": 5.2,
+   "dz": 1.4
+  },
+  {
+   "id": "bC1",
+   "type": "bubble",
+   "r": 1.0,
+   "at": "C",
+   "dx": -2.6,
+   "dz": -1
+  },
+  {
+   "id": "bC2",
+   "type": "bubble",
+   "r": 0.8,
+   "at": "C",
+   "dx": 2.8,
+   "dz": -0.6
+  },
+  {
+   "id": "bC3",
+   "type": "bubble",
+   "r": 0.6,
+   "at": "C",
+   "dx": -2.2,
+   "dz": 2.6
+  },
+  {
+   "id": "bC4",
+   "type": "bubble",
+   "r": 0.7,
+   "at": "C",
+   "dx": 2.3,
+   "dz": 3.0
+  },
+  {
+   "id": "fC1",
+   "type": "foam",
+   "w": 3.4,
+   "at": "C",
+   "dx": -1.7,
+   "dz": 2.3
+  },
+  {
+   "id": "fC2",
+   "type": "foam",
+   "w": 3.0,
+   "at": "C",
+   "dx": 1.9,
+   "dz": 2.5
+  },
+  {
+   "id": "fC3",
+   "type": "foam",
+   "w": 4.0,
+   "at": "C",
+   "dx": 0,
+   "dz": 3.4
+  },
+  {
+   "id": "dC1",
+   "type": "dirt",
+   "w": 2.0,
+   "at": "C",
+   "dx": -3.2,
+   "dz": 2.8
+  },
+  {
+   "id": "dC2",
+   "type": "dirt",
+   "w": 1.8,
+   "at": "C",
+   "dx": 3.3,
+   "dz": 2.7
+  },
+  {
+   "id": "dC3",
+   "type": "dirt",
+   "w": 1.6,
+   "at": "C",
+   "dx": 0.5,
+   "dz": 4.2
+  },
+  {
+   "id": "sC1",
+   "type": "sparkle",
+   "at": "C",
+   "dx": -2.8,
+   "dz": 3.0,
+   "s": 0.8
+  },
+  {
+   "id": "sC2",
+   "type": "sparkle",
+   "at": "C",
+   "dx": 2.9,
+   "dz": 3.1,
+   "s": 0.7
+  },
+  {
+   "id": "badgeC",
+   "type": "badge",
+   "text": "ƯU ĐÃI",
+   "at": "C",
+   "dx": 3.6,
+   "dz": -0.4
+  },
+  {
+   "id": "cartC",
+   "type": "cart",
+   "text": "Bấm giỏ hàng",
+   "at": "C",
+   "dx": -2.4,
+   "dz": 6.2
+  },
+  {
+   "id": "girlD",
+   "type": "girl",
+   "mood": "happy",
+   "at": "D",
+   "dx": 1.4,
+   "dz": 0
+  },
+  {
+   "id": "mD",
+   "type": "mirror",
+   "at": "D",
+   "dx": -3.2,
+   "dz": -1.6
+  },
+  {
+   "id": "lD",
+   "type": "lipstick",
+   "at": "D",
+   "dx": -5.0,
+   "dz": 1.0
+  },
+  {
+   "id": "cD",
+   "type": "compact",
+   "at": "D",
+   "dx": -2.0,
+   "dz": 2.0
+  },
+  {
+   "id": "drD1",
+   "type": "drop",
+   "s": 0.8,
+   "at": "D",
+   "dx": -0.6,
+   "dz": 1.4
+  },
+  {
+   "id": "drD2",
+   "type": "drop",
+   "s": 0.9,
+   "at": "D",
+   "dx": 3.8,
+   "dz": 0.8
+  },
+  {
+   "id": "drD3",
+   "type": "drop",
+   "s": 0.7,
+   "at": "D",
+   "dx": 0.6,
+   "dz": -2.4
+  },
+  {
+   "id": "labD1",
+   "type": "label",
+   "text": "mềm ẩm",
+   "at": "D",
+   "dx": 1,
+   "dz": -4.5,
+   "high": 3.6,
+   "fg": "#3f8db0",
+   "size": 0.8
+  },
+  {
+   "id": "labD2",
+   "type": "label",
+   "text": "trang điểm nhẹ",
+   "at": "D",
+   "dx": -1.6,
+   "dz": -5.8,
+   "high": 4.6,
+   "size": 0.8
+  },
+  {
+   "id": "sunD",
+   "type": "sun",
+   "at": "D",
+   "dx": -5.5,
+   "dz": -5.5,
+   "scale": 0.75
+  },
+  {
+   "id": "moonD",
+   "type": "moon",
+   "at": "D",
+   "dx": 5.5,
+   "dz": -5.5,
+   "scale": 0.8
+  },
+  {
+   "id": "labD3",
+   "type": "label",
+   "text": "2 lần mỗi ngày",
+   "at": "D",
+   "dx": 0,
+   "dz": -6.5,
+   "high": 5.2,
+   "fg": "#28356a",
+   "size": 0.8
+  }
+ ],
+ "events": [
+  {
+   "t": 0.03,
+   "up": [
+    "sunA",
+    "girlA"
+   ],
+   "stagger": 0.15
+  },
+  {
+   "t": 0.55,
+   "up": [
+    "sA1",
+    "sA2",
+    "sA3"
+   ]
+  },
+  {
+   "t": 0.75,
+   "up": [
+    "labA"
+   ]
+  },
+  {
+   "t": 2.62,
+   "up": [
+    "boyA1",
+    "boyA2"
+   ],
+   "stagger": 0.12
+  },
+  {
+   "t": 3.72,
+   "up": [
+    "labA2"
+   ]
+  },
+  {
+   "t": 4.3,
+   "up": [
+    "prodMini"
+   ]
+  },
+  {
+   "t": 5.25,
+   "down": [
+    "labA2"
+   ]
+  },
+  {
+   "t": 5.3,
+   "up": [
+    "labA3"
+   ]
+  },
+  {
+   "t": 6.22,
+   "up": [
+    "girlSad",
+    "hB2",
+    "hB1",
+    "hB3"
+   ],
+   "stagger": 0.1
+  },
+  {
+   "t": 7.9,
+   "up": [
+    "labB1"
+   ]
+  },
+  {
+   "t": 8.6,
+   "up": [
+    "dB1",
+    "dB2"
+   ]
+  },
+  {
+   "t": 10.5,
+   "down": [
+    "labB1"
+   ]
+  },
+  {
+   "t": 10.64,
+   "up": [
+    "boyB"
+   ]
+  },
+  {
+   "t": 10.95,
+   "up": [
+    "heartB"
+   ]
+  },
+  {
+   "t": 11.84,
+   "down": [
+    "girlSad"
+   ]
+  },
+  {
+   "t": 11.9,
+   "up": [
+    "girlShy",
+    "labB2"
+   ],
+   "stagger": 0.12
+  },
+  {
+   "t": 12.9,
+   "up": [
+    "boyC",
+    "girlC"
+   ],
+   "stagger": 0.15
+  },
+  {
+   "t": 14.64,
+   "up": [
+    "prodC"
+   ]
+  },
+  {
+   "t": 14.95,
+   "up": [
+    "bC1",
+    "bC2",
+    "bC3",
+    "bC4"
+   ]
+  },
+  {
+   "t": 15.8,
+   "up": [
+    "fC1",
+    "fC2",
+    "fC3"
+   ]
+  },
+  {
+   "t": 18.2,
+   "down": [
+    "fC1",
+    "fC2",
+    "fC3"
+   ]
+  },
+  {
+   "t": 18.55,
+   "up": [
+    "dC1",
+    "dC2",
+    "dC3"
+   ]
+  },
+  {
+   "t": 19.6,
+   "down": [
+    "dC1",
+    "dC2",
+    "dC3"
+   ]
+  },
+  {
+   "t": 19.7,
+   "up": [
+    "sC1",
+    "sC2"
+   ]
+  },
+  {
+   "t": 20.72,
+   "up": [
+    "girlD"
+   ]
+  },
+  {
+   "t": 22.4,
+   "up": [
+    "drD1",
+    "drD2",
+    "drD3"
+   ]
+  },
+  {
+   "t": 22.5,
+   "up": [
+    "labD1"
+   ]
+  },
+  {
+   "t": 23.0,
+   "down": [
+    "labD1"
+   ]
+  },
+  {
+   "t": 23.3,
+   "up": [
+    "mD",
+    "lD",
+    "cD"
+   ],
+   "stagger": 0.12
+  },
+  {
+   "t": 24.85,
+   "up": [
+    "labD2"
+   ]
+  },
+  {
+   "t": 25.6,
+   "down": [
+    "labD2"
+   ]
+  },
+  {
+   "t": 26.44,
+   "up": [
+    "sunD"
+   ]
+  },
+  {
+   "t": 26.84,
+   "up": [
+    "moonD"
+   ]
+  },
+  {
+   "t": 26.95,
+   "up": [
+    "labD3"
+   ]
+  },
+  {
+   "t": 27.0,
+   "down": [
+    "labA"
+   ]
+  },
+  {
+   "t": 27.9,
+   "up": [
+    "labA4",
+    "sA4",
+    "sA5"
+   ],
+   "stagger": 0.1
+  },
+  {
+   "t": 30.28,
+   "up": [
+    "badgeC"
+   ]
+  },
+  {
+   "t": 31.45,
+   "up": [
+    "cartC"
+   ]
+  }
+ ],
+ "lightTo": "night",
+ "light": [
+  [
+   0,
+   0
+  ],
+  [
+   26.6,
+   0
+  ],
+  [
+   26.95,
+   0.8
+  ],
+  [
+   27.27,
+   0.8
+  ],
+  [
+   27.28,
+   0
+  ]
+ ],
+ "shots": [
+  {
+   "start": 0,
+   "end": 2.6,
+   "at": "A",
+   "target": [
+    0,
+    2.6,
+    0
+   ],
+   "dist": [
+    30,
+    25
+   ],
+   "azim": [
+    -0.12,
+    0.04
+   ],
+   "pitch": [
+    40,
+    36
+   ]
+  },
+  {
+   "start": 2.6,
+   "end": 6.2,
+   "at": "A",
+   "target": [
+    [
+     8.6,
+     2.4,
+     0
+    ],
+    [
+     9.6,
+     2.4,
+     0
+    ]
+   ],
+   "dist": [
+    28,
+    25
+   ],
+   "azim": [
+    0.1,
+    -0.02
+   ],
+   "pitch": 38
+  },
+  {
+   "start": 6.2,
+   "end": 10.64,
+   "at": "B",
+   "target": [
+    [
+     -2,
+     2.5,
+     0
+    ],
+    [
+     0.5,
+     2.5,
+     0
+    ]
+   ],
+   "dist": [
+    34,
+    28
+   ],
+   "azim": [
+    -0.1,
+    0.08
+   ],
+   "pitch": 40
+  },
+  {
+   "start": 10.64,
+   "end": 12.84,
+   "at": "B",
+   "target": [
+    1,
+    2.6,
+    0
+   ],
+   "dist": [
+    27,
+    23
+   ],
+   "azim": [
+    0.08,
+    -0.04
+   ],
+   "pitch": 36
+  },
+  {
+   "start": 12.84,
+   "end": 15.6,
+   "at": "C",
+   "target": [
+    [
+     0,
+     3,
+     0
+    ],
+    [
+     0,
+     4,
+     0
+    ]
+   ],
+   "dist": [
+    38,
+    30
+   ],
+   "azim": [
+    -0.15,
+    0
+   ],
+   "pitch": [
+    42,
+    36
+   ]
+  },
+  {
+   "start": 15.6,
+   "end": 18.5,
+   "at": "C",
+   "target": [
+    0,
+    2.8,
+    2
+   ],
+   "dist": [
+    26,
+    22
+   ],
+   "azim": [
+    0.15,
+    0.05
+   ],
+   "pitch": 34
+  },
+  {
+   "start": 18.5,
+   "end": 20.68,
+   "at": "C",
+   "target": [
+    0,
+    2.6,
+    2
+   ],
+   "dist": [
+    24,
+    27
+   ],
+   "azim": [
+    -0.12,
+    0.02
+   ],
+   "pitch": 38
+  },
+  {
+   "start": 20.68,
+   "end": 23.04,
+   "at": "D",
+   "target": [
+    1,
+    2.6,
+    0
+   ],
+   "dist": [
+    28,
+    24
+   ],
+   "azim": [
+    0.1,
+    -0.05
+   ],
+   "pitch": 38
+  },
+  {
+   "start": 23.04,
+   "end": 25.6,
+   "at": "D",
+   "target": [
+    [
+     -2.5,
+     2.4,
+     0
+    ],
+    [
+     -1,
+     2.4,
+     0
+    ]
+   ],
+   "dist": [
+    26,
+    24
+   ],
+   "azim": [
+    -0.12,
+    0
+   ],
+   "pitch": 36
+  },
+  {
+   "start": 25.6,
+   "end": 27.28,
+   "at": "D",
+   "target": [
+    0,
+    3.6,
+    -2
+   ],
+   "dist": [
+    34,
+    36
+   ],
+   "azim": [
+    0.02,
+    -0.04
+   ],
+   "pitch": [
+    36,
+    32
+   ]
+  },
+  {
+   "start": 27.28,
+   "end": 29.56,
+   "at": "A",
+   "target": [
+    0,
+    2.6,
+    0
+   ],
+   "dist": [
+    24,
+    28
+   ],
+   "azim": [
+    0.12,
+    0
+   ],
+   "pitch": 36
+  },
+  {
+   "start": 29.56,
+   "end": 32.97,
+   "at": "C",
+   "target": [
+    [
+     0,
+     3.4,
+     0.5
+    ],
+    [
+     0,
+     3.6,
+     0.5
+    ]
+   ],
+   "dist": [
+    30,
+    36
+   ],
+   "azim": [
+    -0.05,
+    0.08
+   ],
+   "pitch": [
+    36,
+    40
+   ]
+  }
+ ]
+}
