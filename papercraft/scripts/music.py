@@ -8,7 +8,7 @@ import argparse, json, math, subprocess
 ap = argparse.ArgumentParser()
 ap.add_argument('video'); ap.add_argument('out')
 ap.add_argument('--music', default='papercraft/kit/music/energetic.mp3')
-ap.add_argument('--db', type=float, default=-17.0, help='music gain in dB (the tracks are mastered loud, about -10 LUFS)')
+ap.add_argument('--db', type=float, default=-11.0, help='music gain in dB (the tracks are mastered loud, about -10 LUFS)')
 ap.add_argument('--xfade', type=float, default=1.5, help='crossfade at each loop seam, seconds')
 a = ap.parse_args()
 dur = lambda f: float(json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', f], capture_output=True, text=True).stdout)['format']['duration'])

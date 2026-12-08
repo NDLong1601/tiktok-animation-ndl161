@@ -39,7 +39,7 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
 9. **Hiệu ứng âm thanh**: `python3 papercraft/scripts/sfx.py papercraft/films/<ten>/film.json co-phu-de.mp4 video-giay.mp4`
    (whoosh khi chuyển cảnh, pop/ding/bubble/squish/drip/boing/cash/click... theo loại món bật lên, nhỏ hơn voice).
 10. **Nhạc nền**: `python3 papercraft/scripts/music.py video-giay.mp4 video-giay-nhac.mp4` (mặc định
-   `papercraft/kit/music/energetic.mp3`: lặp có crossfade cho đủ độ dài, nhỏ hơn khoảng 17 dB, tự hạ khi voice nói).
+   `papercraft/kit/music/energetic.mp3`: lặp có crossfade cho đủ độ dài, nhỏ hơn khoảng 11 dB, tự hạ khi voice nói).
    Bản êm hơn: `--music papercraft/kit/music/melodic.mp3`. Chạy bước này sau cùng.
 11. **Giao hàng**: chép bản có nhạc về thư mục đầu vào với tên `video-giay.mp4`, gửi kèm 2–3 khung hình.
 
