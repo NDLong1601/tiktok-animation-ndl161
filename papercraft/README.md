@@ -16,7 +16,8 @@ papercraft/
   kit/film.js            engine: đọc film.json, dựng thế giới, thư viện món giấy, cue theo giây, camera, ánh sáng
   kit/fonts/BVPSub.ttf   font phụ đề (Be Vietnam Pro 900, đủ dấu tiếng Việt)
   scripts/capture.py     chụp ảnh xem thử (time=) và xuất MP4 (timeline=), trộn voice
-  scripts/subtitles.py   timeline.json -> phụ đề ASS chạy chữ
+  scripts/subtitles.py   timeline.json -> phụ đề ASS chạy chữ, 1 dòng
+  scripts/sfx.py         film.json -> hiệu ứng âm thanh (public/sfx) trộn dưới voice
   films/<ten>/           index.html (chép từ films/awsooyor), film.json, ảnh sản phẩm đã tách nền
 ```
 
@@ -43,7 +44,9 @@ python papercraft/scripts/capture.py papercraft --page films/<ten>/index.html --
 python papercraft/scripts/capture.py papercraft --page films/<ten>/index.html --out films/<ten>/frames --size reel film:timeline=<giây>,30 --audio --music-wav projects/<ten>/voice.wav
 # phụ đề
 python papercraft/scripts/subtitles.py projects/<ten>/timeline.json sub.ass
-ffmpeg -i papercraft/films/<ten>/frames/film.mp4 -vf "ass=sub.ass:fontsdir=papercraft/kit/fonts" -c:a copy video-giay.mp4
+ffmpeg -i papercraft/films/<ten>/frames/film.mp4 -vf "ass=sub.ass:fontsdir=papercraft/kit/fonts" -c:a copy co-phu-de.mp4
+# hiệu ứng âm thanh theo film.json (whoosh khi chuyển cảnh, pop/ding/bubble... khi món giấy bật lên)
+python papercraft/scripts/sfx.py papercraft/films/<ten>/film.json co-phu-de.mp4 video-giay.mp4
 ```
 
 Trong cloud (không GPU) đặt `PAPERCRAFT_SWIFTSHADER=1` và `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`;
