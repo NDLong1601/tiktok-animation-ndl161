@@ -52,11 +52,52 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
 ```
 <thư mục đầu vào>/video-giay/
   video-giay.mp4        1080x1920, 30 fps, H.264 + AAC (voice, phụ đề 1 dòng, SFX, nhạc nền)
-  anh-bia.jpg           ảnh bìa 1080x1920: khung hình đẹp nhất + tiêu đề giấy cắt (dùng làm cover TikTok)
+  anh-bia.jpg           ảnh bìa 1080x1920: khung hình đẹp nhất + tiêu đề giấy cắt + chủ đề mùa/lễ/sale (cover TikTok)
+  anh-bia/anh-bia-<chủ đề>.jpg  bìa thêm theo các chủ đề khác (khi có cover.themes hoặc --themes)
   xem-truoc/01..03.jpg  khung mở đầu, khung sản phẩm, khung kêu gọi mua
   kich-ban/film.json    kịch bản cảnh để dựng lại hoặc sửa
   kich-ban/loi-thoai.txt lời thoại kèm mốc giây
 ```
+
+### Bìa theo mùa, ngày lễ, đợt sale
+
+`deliver.py` vẽ bìa bằng `papercraft/scripts/cover.py`: khung hình + thẻ tiêu đề giấy cắt + dải ruy băng ghi dịp
++ dây treo món giấy theo chủ đề ở mép trên + cụm món giấy ở 2 góc dưới + huy hiệu ngôi sao (sale). Phần chữ nằm trong
+vùng 3:4 giữa ảnh nên không bị cắt ở lưới trang cá nhân TikTok. `python3 papercraft/scripts/cover.py --list` xem danh sách.
+
+| Nhóm | Chủ đề (`theme`) | Tự chọn khi đăng vào (theme `auto`) |
+|---|---|---|
+| Mùa | `xuan`, `he`, `thu`, `dong` | tháng 2–4, 5–7, 8–10, 11–1 khi không có dịp nào |
+| Lễ | `tet` (lồng đèn, hoa mai, đồng xu), `valentine`, `8-3`, `30-4`, `1-6`, `trung-thu`, `20-10`, `halloween`, `noel` | 21 ngày trước Tết đến mùng 6; 14 ngày trước Trung thu; 5–12 ngày trước các lễ khác |
+| Sale | `sale-1.1` … `sale-12.12` (ngày đôi), `black-friday`, `sale-luong-ve`, `flash-sale` | 3 ngày trước ngày đôi đến hết ngày; tuần Black Friday; ngày 15 và 23–25 hàng tháng |
+| Trơn | `co-ban` | không bao giờ tự chọn |
+
+Thứ tự ưu tiên của `auto`: ngày sale đôi, Black Friday, Tết, Trung thu, các lễ, lương về, rồi mùa. Ngày lấy theo giờ
+Việt Nam hôm nay, hoặc `--date YYYY-MM-DD` nếu Thuann hẹn ngày đăng. Bảng ngày Tết và Trung thu âm lịch có sẵn đến 2030.
+
+Trong film.json: `"cover": { "t": 16.6, "title": "Da sạch mịn", "sub": "Sữa rửa mặt AWSOOYOR", "theme": "auto",
+"themes": ["tet", "sale-12.12"], "badge": "-30%" }`. `theme` là bìa chính, `themes` là bìa thêm để chọn,
+`badge` là chữ trong ngôi sao (mặc định: ngày sale, hoặc SALE). Ghi đè khi chạy: `deliver.py ... --theme tet --themes he,thu`.
+Làm lại bìa cho video có sẵn, không cần render lại:
+`python3 papercraft/scripts/cover.py video-giay.mp4 anh-bia/ --t 16.6 --title "Da sạch mịn" --sub "..." --theme tet,valentine`.
+Tiêu đề bìa vẫn là lợi ích chính của sản phẩm; chủ đề chỉ nằm ở ruy băng, màu và món trang trí.
+
+## Chạy theo lô (1 sản phẩm, nhiều voice)
+
+Thư mục đầu vào có 1 ảnh sản phẩm và nhiều file voice (tên bất kỳ). Mỗi voice ra 1 video, giao vào
+`<thư mục đầu vào>/video-giay/<tên file voice>/` với cấu trúc như bước 11.
+
+1. `python3 papercraft/scripts/batch.py prep <thư mục đầu vào> --name <ten>`: đổi từng voice sang
+   `projects/<ten>-01..NN/voice.wav`, bóc lời ra `timeline.json`, tạo `papercraft/films/<ten>-NN/index.html`.
+2. Tách nền sản phẩm **một lần** vào `papercraft/films/<ten>-01/product-cut.png` (bước render tự chép sang các video khác).
+3. Viết `film.json` cho **từng** video theo timeline của nó (sửa chính tả trước). Mỗi video một kịch bản cảnh riêng:
+   đổi thứ tự khu, nhân vật, món giấy, góc camera và tiêu đề bìa để các video không giống nhau; giữ cùng ảnh sản phẩm.
+   Xem thử mỗi video một contact sheet nhỏ (bước 6) trước khi render cả lô.
+4. `python3 papercraft/scripts/batch.py render <thư mục đầu vào> --name <ten> --fast [--theme auto] [--themes ...] [--date ...]`:
+   render lần lượt từng video (chế độ nhanh, phụ đề, SFX, nhạc, bìa), ghi tiến độ vào `video-giay/batch-log.txt`.
+   Bỏ qua video đã có, nên chạy lại là tiếp tục chỗ dừng. Trong cloud mỗi video 33 giây khoảng 7 phút ở `--fast`
+   (`--fps 15` khoảng 4 phút); 5 video khoảng 35 phút, chạy nền bằng nohup và báo Thuann khi xong.
+5. Chép cả thư mục `video-giay/` về máy Thuann và gửi bảng tóm tắt: tên voice, độ dài, chủ đề bìa, ảnh bìa từng video.
 
 ## Viết film.json
 
@@ -81,7 +122,7 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
 - **shots**: nối liền nhau (`start` cảnh sau = `end` cảnh trước), mỗi cảnh 2–4,5 giây theo câu (giấy cần khoảng 1 giây
   để bật lên và đứng yên nên không cắt nhanh như skill 2.5D). Mỗi cảnh một chuyển động camera: `dist` [đầu, cuối]
   (22–38), `azim` trong ±0.2 (các tấm giấy quay mặt về camera), `pitch` 32–42, `target` [dx, y, dz] hoặc [[đầu], [cuối]].
-- **cover**: `{ "t": giây, "title": "2–4 từ", "sub": "tên sản phẩm" }` cho ảnh bìa: chọn mốc sản phẩm đứng giữa khung,
+- **cover**: `{ "t": giây, "title": "2–4 từ", "sub": "tên sản phẩm", "theme": "auto" }` cho ảnh bìa (chủ đề: mục Bìa theo mùa): chọn mốc sản phẩm đứng giữa khung,
   nhân vật vui; title là lợi ích chính (in hoa tự động). Thiếu cover thì deliver.py lấy cảnh đầu có product.
 - **light** + **lightTo**: `[[t, k], ...]` chuyển dần sang "night" hoặc "dusk" (ví dụ câu "mỗi ngày hai lần").
 

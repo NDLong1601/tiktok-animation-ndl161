@@ -20,6 +20,8 @@ papercraft/
   scripts/music.py       nhạc nền kit/music/*.mp3: lặp crossfade, hạ khi voice nói
   scripts/sfx.py         film.json -> hiệu ứng âm thanh (public/sfx) trộn dưới voice
   scripts/fast.py        chế độ nhanh: render 720p 4 đoạn song song, phóng lại 1080x1920
+  scripts/cover.py       ảnh bìa theo chủ đề: 4 mùa, lễ Việt Nam, ngày sale (cover.py --list)
+  scripts/batch.py       chạy theo lô: 1 ảnh sản phẩm + nhiều voice -> mỗi voice 1 video
   scripts/deliver.py     thư mục giao hàng: video-giay.mp4, anh-bia.jpg, xem-truoc/, kich-ban/
   films/<ten>/           index.html (chép từ films/awsooyor), film.json, ảnh sản phẩm đã tách nền
 ```
