@@ -34,6 +34,11 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
    `python3 -I papercraft/scripts/capture.py papercraft --page films/<ten>/index.html --out films/<ten>/frames --size reel film:timeline=<độ dài>,30 --audio --music-wav projects/<ten>/voice.wav`
    Trên máy có GPU vài phút; trong cloud CPU khoảng 25–45 phút cho 33 giây (chạy nền bằng nohup, đợi file
    `frames/film.mp4`).
+   **Chế độ nhanh** (mặc định khi Thuann nói "nhanh", "fast", hoặc cần nhiều video): thay lệnh trên bằng
+   `python3 papercraft/scripts/fast.py papercraft/films/<ten> projects/<ten>/voice.wav papercraft/films/<ten>/frames/film.mp4`
+   (render 720x1280 chia 4 đoạn chạy song song, cắt ở ranh giới cảnh, phóng lại 1080x1920 có voice). Ảnh hơi mềm hơn
+   chút, nhanh hơn khoảng 5 lần. Thêm `--fps 15` để nhanh gấp đôi nữa, chuyển động kiểu stop-motion.
+   Ở chế độ nhanh bỏ vòng xem thử thứ hai ở bước 6 nếu vòng đầu không có lỗi rõ.
 8. **Phụ đề 1 dòng**: `python3 papercraft/scripts/subtitles.py projects/<ten>/timeline.json sub.ass` rồi
    `ffmpeg -i .../frames/film.mp4 -vf "ass=sub.ass:fontsdir=papercraft/kit/fonts" -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a copy co-phu-de.mp4`.
 9. **Hiệu ứng âm thanh**: `python3 papercraft/scripts/sfx.py papercraft/films/<ten>/film.json co-phu-de.mp4 video-giay.mp4`

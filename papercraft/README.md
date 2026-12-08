@@ -19,6 +19,7 @@ papercraft/
   scripts/subtitles.py   timeline.json -> phụ đề ASS chạy chữ, 1 dòng
   scripts/music.py       nhạc nền kit/music/*.mp3: lặp crossfade, hạ khi voice nói
   scripts/sfx.py         film.json -> hiệu ứng âm thanh (public/sfx) trộn dưới voice
+  scripts/fast.py        chế độ nhanh: render 720p 4 đoạn song song, phóng lại 1080x1920
   scripts/deliver.py     thư mục giao hàng: video-giay.mp4, anh-bia.jpg, xem-truoc/, kich-ban/
   films/<ten>/           index.html (chép từ films/awsooyor), film.json, ảnh sản phẩm đã tách nền
 ```
@@ -48,6 +49,8 @@ papercraft/
 python papercraft/scripts/capture.py papercraft --page films/<ten>/index.html --out films/<ten>/frames --size 540x960 s01:time=2 s02:time=5.8
 # video 1080x1920 có voice
 python papercraft/scripts/capture.py papercraft --page films/<ten>/index.html --out films/<ten>/frames --size reel film:timeline=<giây>,30 --audio --music-wav projects/<ten>/voice.wav
+# hoặc chế độ nhanh (khoảng 5 lần nhanh hơn, ảnh hơi mềm hơn)
+python papercraft/scripts/fast.py papercraft/films/<ten> projects/<ten>/voice.wav papercraft/films/<ten>/frames/film.mp4
 # phụ đề
 python papercraft/scripts/subtitles.py projects/<ten>/timeline.json sub.ass
 ffmpeg -i papercraft/films/<ten>/frames/film.mp4 -vf "ass=sub.ass:fontsdir=papercraft/kit/fonts" -c:a copy co-phu-de.mp4
