@@ -6,7 +6,7 @@ description: Tự dựng video TikTok 9:16 (30 giây–2 phút) giới thiệu s
 # Video giấy pop-up sản phẩm khớp voice
 
 Đầu vào: một thư mục có **file voice** (wav/mp3/m4a) và **ảnh sản phẩm** (png/jpg/webp).
-Đầu ra: `video-giay.mp4` 1080x1920, 30 fps, có phụ đề chạy chữ 1 dòng và hiệu ứng âm thanh, chép về thư mục đầu vào
+Đầu ra: `video-giay.mp4` 1080x1920, 30 fps, có phụ đề chạy chữ 1 dòng, hiệu ứng âm thanh và nhạc nền, chép về thư mục đầu vào
 (không ghi đè file có sẵn), kèm 2–3 ảnh xem trước.
 
 Code ở repo `ndlong1601/tiktok-animation-ndl161`, thư mục `papercraft/` (đọc `papercraft/README.md`).
@@ -38,7 +38,10 @@ bóng mềm, ống kính tilt-shift. Mọi món giấy vẽ bằng code nên kh�
    `ffmpeg -i .../frames/film.mp4 -vf "ass=sub.ass:fontsdir=papercraft/kit/fonts" -c:v libx264 -crf 19 -pix_fmt yuv420p -c:a copy co-phu-de.mp4`.
 9. **Hiệu ứng âm thanh**: `python3 papercraft/scripts/sfx.py papercraft/films/<ten>/film.json co-phu-de.mp4 video-giay.mp4`
    (whoosh khi chuyển cảnh, pop/ding/bubble/squish/drip/boing/cash/click... theo loại món bật lên, nhỏ hơn voice).
-10. **Giao hàng**: chép `video-giay.mp4` về thư mục đầu vào, gửi kèm 2–3 khung hình.
+10. **Nhạc nền**: `python3 papercraft/scripts/music.py video-giay.mp4 video-giay-nhac.mp4` (mặc định
+   `papercraft/kit/music/energetic.mp3`: lặp có crossfade cho đủ độ dài, nhỏ hơn khoảng 17 dB, tự hạ khi voice nói).
+   Bản êm hơn: `--music papercraft/kit/music/melodic.mp3`. Chạy bước này sau cùng.
+11. **Giao hàng**: chép bản có nhạc về thư mục đầu vào với tên `video-giay.mp4`, gửi kèm 2–3 khung hình.
 
 ## Viết film.json
 
