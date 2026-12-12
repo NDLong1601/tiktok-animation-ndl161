@@ -4,3 +4,5 @@ public/projects/
 *.log
 .DS_Store
 __pycache__/
+papercraft/films/*/frames/
+papercraft/films/*/voice.*
