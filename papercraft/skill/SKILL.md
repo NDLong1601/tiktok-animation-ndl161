@@ -50,7 +50,7 @@ Nền tảng là [xikhar/papercraft](https://github.com/xikhar/papercraft) (MIT)
 
 ### Bìa theo mùa, ngày lễ, đợt sale & Hook hai dòng
 
-- `deliver.py` gọi `papercraft/scripts/cover.py` tạo poster bìa 1080x1920 khóa gọn chữ + nhân vật + sticker sản phẩm trong khung 3:4 (`y = 240..1680`), **mặc định giữ nguyên mẫu bìa Chibi + khung `bia-mua` truyền thống (`style: "chibi"`)** — không đặt `cover.style: "papercraft"` trong `film.json` trừ khi người dùng yêu cầu riêng. Xem danh sách chủ đề bằng `python papercraft/scripts/cover.py --list`.
+- `deliver.py` gọi `papercraft/scripts/cover.py` tạo poster bìa 1080x1920 khóa gọn chữ + nhân vật + sticker sản phẩm trong khung 3:4 (`y = 240..1680`), **luôn giữ nguyên mẫu bìa Chibi + khung `bia-mua` truyền thống (`style: "chibi"`)** — không đặt `cover.style: "papercraft"` và không truyền `--cover-style papercraft` / `--allow-papercraft`. Xem danh sách chủ đề bằng `python papercraft/scripts/cover.py --list`.
 - Viết `cover.title` gồm **dòng dẫn ngắn ở trên** + `\n` + **cụm nhấn lớn ở dưới** (ví dụ `"Tay chai như bàn chải\nNgại nắm tay Crush?"`), `cover.sub` là tên sản phẩm.
 
 ## Viết `film.json` chuẩn Diorama V2
