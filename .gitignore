@@ -12,6 +12,7 @@ papercraft/films/*
 !papercraft/films/awsooyor/
 !papercraft/films/xsport-bao-tay-gym/
 papercraft/films/*/frames/
+papercraft/films/*/voice.*
 papercraft/films/*/review/
 papercraft/films/*/still/
 papercraft/films/*/package/
