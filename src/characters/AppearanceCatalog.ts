@@ -10,9 +10,22 @@ import type {
   ShoeStyle,
   TopStyle,
 } from '../types';
+import {
+  PROFESSION_CATEGORIES,
+  PROFESSION_LIBRARY,
+  PROFESSION_MAP,
+  resolveProfessionPreset,
+} from './ProfessionLibrary';
 import { BODY_BUILD_LIBRARY, BODY_BUILD_MAP } from './skeletons';
 
-export { BODY_BUILD_LIBRARY, BODY_BUILD_MAP };
+export {
+  BODY_BUILD_LIBRARY,
+  BODY_BUILD_MAP,
+  PROFESSION_CATEGORIES,
+  PROFESSION_LIBRARY,
+  PROFESSION_MAP,
+  resolveProfessionPreset,
+};
 
 export interface ArtStyleConfig {
   id: ArtStyle;
@@ -522,7 +535,7 @@ export const isSkirtBottom = (style?: BottomStyle, legacyBottom?: 'skirt' | 'pan
  * Tự động bổ sung các thuộc tính mặc định giàu điểm nhấn cho những nhân vật cũ chỉ khai báo tối giản
  * (như { gender, skin, hair, hairColor, shirt, pants }) mà vẫn giữ nguyên màu sắc và kiểu tóc gốc!
  */
-export const resolveCompleteCharDef = (def: CharDef, fallbackArtStyle?: ArtStyle): Required<Pick<
+export const resolveCompleteCharDef = (rawDef: Partial<CharDef>, fallbackArtStyle?: ArtStyle): Required<Pick<
   CharDef,
   | 'gender'
   | 'skin'
@@ -539,13 +552,27 @@ export const resolveCompleteCharDef = (def: CharDef, fallbackArtStyle?: ArtStyle
   | 'shoeStyle'
 >> &
   CharDef => {
+  const prof = resolveProfessionPreset(rawDef.profession);
+  const cleanOverrides = Object.fromEntries(
+    Object.entries(rawDef).filter(([, v]) => v !== undefined),
+  ) as Partial<CharDef>;
+  const def: Partial<CharDef> = prof ? { ...prof.def, ...cleanOverrides } : { ...cleanOverrides };
+
+  const gender: 'female' | 'male' =
+    def.gender ??
+    (def.bodyBuild?.startsWith('male') || def.bodyType === 'male' ? 'male' : 'female');
+  const isFemale = gender === 'female';
+  const skin = def.skin ?? (isFemale ? '#ffe3d3' : '#f6cbae');
+  const hair: HairStyle = def.hair ?? (isFemale ? 'longWavy' : 'commaHair');
+  const hairColor = def.hairColor ?? '#34221b';
+  const shirt = def.shirt ?? (isFemale ? '#ff758f' : '#4ea8de');
+
   // Băm nhẹ dựa trên màu áo + tóc để các nhân vật phụ trong dự án cũ cũng tự có nét mặt/áo riêng không đụng hàng!
-  const seedStr = `${def.gender}-${def.hair}-${def.shirt}-${def.hairColor}-${def.skin}`;
+  const seedStr = `${def.profession ?? ''}-${gender}-${hair}-${shirt}-${hairColor}-${skin}`;
   let h = 0;
   for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
 
   const isChild = def.bodyType === 'child' || def.bodyBuild?.startsWith('child') || def.bodyBuild === 'teenGrowing';
-  const isFemale = def.gender === 'female';
 
   const defaultBuild: BodyBuild =
     def.bodyBuild ??
@@ -596,9 +623,15 @@ export const resolveCompleteCharDef = (def: CharDef, fallbackArtStyle?: ArtStyle
     def.shoeStyle ??
     (isChild ? 'velcroKidShoe' : isFemale ? femaleShoes[h % femaleShoes.length] : maleShoes[h % maleShoes.length]);
 
+  // Nếu người dùng gán visualStyle toàn video thì ưu tiên đồng bộ nét vẽ chung, còn không giữ artStyle riêng của nghề nghiệp
   return {
     ...def,
-    artStyle: def.artStyle ?? fallbackArtStyle ?? 'webtoon',
+    gender,
+    skin,
+    hair,
+    hairColor,
+    shirt,
+    artStyle: fallbackArtStyle ?? rawDef.artStyle ?? def.artStyle ?? 'webtoon',
     bodyBuild: defaultBuild,
     faceStyle: defaultFace,
     eyeStyle: defaultEye,

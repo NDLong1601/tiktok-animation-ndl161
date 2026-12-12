@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>
+
+html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+svg { display: block; width: 1080px; height: 1920px; }
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <filter id="softBlur"><feGaussianBlur stdDeviation="5.5"/></filter>
+    <radialGradient id="lanternRed" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FB923C"/><stop offset="50%" stop-color="#EA580C"/><stop offset="100%" stop-color="#9A3412"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(178,284) rotate(-14)" filter="drop-shadow(0 6px 10px rgba(0,0,0,0.5))">
+    <ellipse cx="0" cy="0" rx="22" ry="26" fill="url(#lanternRed)" stroke="#FEF08A" stroke-width="2.4"/>
+    <rect x="-10" y="-30" width="20" height="6" rx="2" fill="#FACC15"/>
+    <rect x="-10" y="24" width="20" height="6" rx="2" fill="#FACC15"/>
+    <line x1="0" y1="30" x2="0" y2="48" stroke="#FACC15" stroke-width="3.2"/>
+  </g>
+  <circle cx="54" cy="640" r="24" fill="#FDE047" opacity="0.28" filter="url(#softBlur)"/>
+  <circle cx="1026" cy="720" r="26" fill="#FB923C" opacity="0.28" filter="url(#softBlur)"/>
+  <circle cx="66" cy="1180" r="20" fill="#FEF08A" opacity="0.24" filter="url(#softBlur)"/>
+  <path d="M 94 446 Q 97.08 464.92 116 468 Q 97.08 471.08 94 490 Q 90.92 471.08 72 468 Q 90.92 464.92 94 446 Z" fill="#FEF08A" opacity="0.94" filter="drop-shadow(0 0 7px #FEF08A)"/>
+  <path d="M 986 446 Q 989.08 464.92 1008 468 Q 989.08 471.08 986 490 Q 982.92 471.08 964 468 Q 982.92 464.92 986 446 Z" fill="#FEF08A" opacity="0.94" filter="drop-shadow(0 0 7px #FEF08A)"/>
+  <path d="M 190 1574 Q 192.52 1589.48 208 1592 Q 192.52 1594.52 190 1610 Q 187.48 1594.52 172 1592 Q 187.48 1589.48 190 1574 Z" fill="#FEF08A" opacity="0.94" filter="drop-shadow(0 0 7px #FEF08A)"/>
+  <path d="M 890 1574 Q 892.52 1589.48 908 1592 Q 892.52 1594.52 890 1610 Q 887.48 1594.52 872 1592 Q 887.48 1589.48 890 1574 Z" fill="#FEF08A" opacity="0.94" filter="drop-shadow(0 0 7px #FEF08A)"/>
+</svg>
+</body>
+</html>

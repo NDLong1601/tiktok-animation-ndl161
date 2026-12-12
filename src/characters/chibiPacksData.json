@@ -1,0 +1,154 @@
+{
+  "chibi-me": {
+    "id": "chibi-me",
+    "skinColor": "#FEDBC1",
+    "shirtColor": "#F74573",
+    "inkColor": "#4A170F",
+    "head": {
+      "w": 429,
+      "h": 408,
+      "chinX": 186.0,
+      "chinY": 369.0,
+      "faces": {
+        "happy": "packs/chibi-me/head_happy.png",
+        "talk": "packs/chibi-me/head_talk.png",
+        "blink": "packs/chibi-me/head_blink.png",
+        "react": "packs/chibi-me/head_react.png"
+      }
+    },
+    "torso": {
+      "src": "packs/chibi-me/torso.png",
+      "w": 306,
+      "h": 408
+    },
+    "ua": {
+      "src": "packs/chibi-me/ua.png",
+      "w": 212,
+      "h": 334
+    },
+    "fa": {
+      "src": "packs/chibi-me/fa.png",
+      "w": 134,
+      "h": 360
+    },
+    "leg": {
+      "src": "packs/chibi-me/leg.png",
+      "w": 142,
+      "h": 402
+    }
+  },
+  "chibi-ban-nam": {
+    "id": "chibi-ban-nam",
+    "skinColor": "#FEDBBA",
+    "shirtColor": "#700AA3",
+    "inkColor": "#363141",
+    "head": {
+      "w": 408,
+      "h": 426,
+      "chinX": 208.0,
+      "chinY": 414.0,
+      "faces": {
+        "happy": "packs/chibi-ban-nam/head_happy.png",
+        "talk": "packs/chibi-ban-nam/head_talk.png",
+        "blink": "packs/chibi-ban-nam/head_blink.png",
+        "react": "packs/chibi-ban-nam/head_react.png"
+      }
+    },
+    "torso": {
+      "src": "packs/chibi-ban-nam/torso.png",
+      "w": 291,
+      "h": 414
+    },
+    "ua": {
+      "src": "packs/chibi-ban-nam/ua.png",
+      "w": 141,
+      "h": 189
+    },
+    "fa": {
+      "src": "packs/chibi-ban-nam/fa.png",
+      "w": 134,
+      "h": 360
+    },
+    "leg": {
+      "src": "packs/chibi-ban-nam/leg.png",
+      "w": 138,
+      "h": 406
+    }
+  },
+  "chibi-nam-gym": {
+    "id": "chibi-nam-gym",
+    "skinColor": "#FECEA3",
+    "shirtColor": "#14B0D6",
+    "inkColor": "#3E1611",
+    "head": {
+      "w": 426,
+      "h": 423,
+      "chinX": 217.0,
+      "chinY": 412.0,
+      "faces": {
+        "happy": "packs/chibi-nam-gym/head_happy.png",
+        "talk": "packs/chibi-nam-gym/head_talk.png",
+        "blink": "packs/chibi-nam-gym/head_blink.png",
+        "react": "packs/chibi-nam-gym/head_react.png"
+      }
+    },
+    "torso": {
+      "src": "packs/chibi-nam-gym/torso.png",
+      "w": 310,
+      "h": 406
+    },
+    "ua": {
+      "src": "packs/chibi-nam-gym/ua.png",
+      "w": 196,
+      "h": 384
+    },
+    "fa": {
+      "src": "packs/chibi-nam-gym/fa.png",
+      "w": 134,
+      "h": 360
+    },
+    "leg": {
+      "src": "packs/chibi-nam-gym/leg.png",
+      "w": 199,
+      "h": 423
+    }
+  },
+  "chibi-crush": {
+    "id": "chibi-crush",
+    "skinColor": "#FFE9D2",
+    "shirtColor": "#F79325",
+    "inkColor": "#36241D",
+    "head": {
+      "w": 394,
+      "h": 424,
+      "chinX": 197.0,
+      "chinY": 414.0,
+      "faces": {
+        "happy": "packs/chibi-crush/head_happy.png",
+        "talk": "packs/chibi-crush/head_talk.png",
+        "blink": "packs/chibi-crush/head_blink.png",
+        "react": "packs/chibi-crush/head_react.png"
+      }
+    },
+    "torso": {
+      "src": "packs/chibi-crush/torso.png",
+      "w": 280,
+      "h": 400
+    },
+    "ua": {
+      "src": "packs/chibi-crush/ua.png",
+      "w": 212,
+      "h": 334
+    },
+    "fa": {
+      "src": "packs/chibi-crush/fa.png",
+      "w": 131,
+      "h": 349
+    },
+    "leg": {
+      "src": "packs/chibi-crush/leg.png",
+      "w": 142,
+      "h": 402
+    }
+  }
+}

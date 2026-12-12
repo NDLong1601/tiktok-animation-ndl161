@@ -1,11 +1,23 @@
 import React from 'react';
-import type { Actor, ArtStyle, CharDef, Expr, Pose } from '../types';
+import type { Actor, ArtStyle, CharacterRenderMode, CharDef, Expr, Pose } from '../types';
 import { H, W, shade, springPop } from '../util';
 import {
   ART_STYLE_MAP,
   type ArtStyleConfig,
   resolveCompleteCharDef,
 } from './AppearanceCatalog';
+import { CHIBI_PACKS, ChibiPackCharacter } from './ChibiPackCharacter';
+import {
+  applyHandOverride,
+  CenterHeldObject,
+  computeSoleY,
+  dirVec,
+  mergeRig,
+  normalizeDeg,
+  PropActionFx,
+  resolveArmLayer,
+  Star,
+} from './characterRigShared';
 import {
   getSleeveDescriptor,
   ModernLegView,
@@ -24,10 +36,9 @@ import {
   ModernEyeView,
   ModernMouthView,
 } from './HairAndFaceView';
-import { computeHandSkeleton, HandRig, resolveHandPreset } from './HandRig';
+import { computeHandSkeleton, HandRig } from './HandRig';
 import { solvePose } from './PoseLibrary';
-import { OpenBookProp, ProductBox, ProductTube } from './Props';
-import type { ArmRig, BodyRig, LegRig, PartialRigOverride } from './rigTypes';
+import type { ArmRig, BodyRig, LegRig } from './rigTypes';
 import {
   FEET,
   getHipAnchorsFor,
@@ -37,62 +48,8 @@ import {
 } from './skeletons';
 
 const LW = 400;
-const RAD = Math.PI / 180;
 
-export { FEET };
-
-export const dirVec = (deg: number) => ({ x: -Math.sin(deg * RAD), y: Math.cos(deg * RAD) });
-
-const normalizeDeg = (d: number) => {
-  let a = (((d + 180) % 360) + 360) % 360 - 180;
-  if (a === -180) a = 180;
-  return a;
-};
-
-const getArmEndpoint = (
-  skel: SkeletonProfile,
-  sh: { x: number; y: number },
-  arm: ArmRig,
-  handOffset = 22,
-) => {
-  const sx = sh.x + (arm.shX ?? 0);
-  const sy = sh.y + (arm.shY ?? 0);
-  const uaLen = skel.ua * (arm.uaScale ?? 1);
-  const faLen = skel.fa * (arm.faScale ?? 1);
-  const d1 = dirVec(arm.s);
-  const ex = sx + d1.x * uaLen;
-  const ey = sy + d1.y * uaLen;
-  const d2 = dirVec(arm.f);
-  const wx = ex + d2.x * faLen;
-  const wy = ey + d2.y * faLen;
-  const d3 = dirVec(arm.f + (arm.w ?? 0));
-  const hs = skel.handScale * (arm.handScale ?? 1);
-  return {
-    sx,
-    sy,
-    ex,
-    ey,
-    wx,
-    wy,
-    px: wx + d3.x * handOffset * hs,
-    py: wy + d3.y * handOffset * hs,
-  };
-};
-
-const Star: React.FC<{ x: number; y: number; r: number; o: number; color?: string }> = ({
-  x,
-  y,
-  r,
-  o,
-  color = '#fffbe0',
-}) => (
-  <path
-    transform={`translate(${x},${y}) scale(${r / 10})`}
-    d="M0,-10 Q1.5,-1.5 10,0 Q1.5,1.5 0,10 Q-1.5,1.5 -10,0 Q-1.5,-1.5 0,-10 Z"
-    fill={color}
-    opacity={o}
-  />
-);
+export { dirVec, FEET };
 
 // ---------------- Cánh Tay Co Giãn Linh Hoạt + Hỗ Trợ 6 Kiểu Tay Áo + Khối Cơ Bắp ----------------
 const ArmUpperSleeve: React.FC<{
@@ -216,9 +173,12 @@ const ArmForeHand: React.FC<{
   skin: string;
   side: 1 | -1;
   productColors?: [string, string];
+  productCutoutUrl?: string;
+  productAspect?: number;
   bridgeUpperSkin: boolean;
+  chibiMitten?: boolean;
   art: ArtStyleConfig;
-}> = ({ skel, sh, arm, sleeve, skin, side, productColors, bridgeUpperSkin, art }) => {
+}> = ({ skel, sh, arm, sleeve, skin, side, productColors, productCutoutUrl, productAspect, bridgeUpperSkin, chibiMitten, art }) => {
   const out = art.lineColor;
   const sw = art.lineWeight;
   const lt = skel.limbThickness;
@@ -336,6 +296,10 @@ const ArmForeHand: React.FC<{
             side={side}
             forearmWorldDeg={arm.f + wristRot}
             productColors={productColors}
+            productCutoutUrl={productCutoutUrl}
+            productAspect={productAspect}
+            outColor={out}
+            chibiMitten={chibiMitten}
             showRig={false}
             attached
           />
@@ -345,228 +309,6 @@ const ArmForeHand: React.FC<{
   );
 };
 
-// ---------------- Đạo cụ Trung tâm & Hiệu ứng Tương tác ----------------
-const CenterHeldObject: React.FC<{
-  skel: SkeletonProfile;
-  rig: BodyRig;
-  productColors?: [string, string];
-}> = ({ skel, rig, productColors }) => {
-  const ks = skel.bodyType === 'child' ? 0.78 : 1;
-  if (rig.propFx === 'centerBox') {
-    const floatY = rig.actionProgress ?? 0;
-    return (
-      <g transform={`translate(200,${skel.landmarks.chestY + 14 * ks + floatY}) scale(${1.18 * ks})`}>
-        <ProductBox colors={productColors} size={1} />
-      </g>
-    );
-  }
-  if (rig.propFx === 'openBookCenter') {
-    return (
-      <g transform={`translate(200,${skel.landmarks.chestY + 18 * ks}) scale(${1.08 * ks})`}>
-        <OpenBookProp colors={productColors} size={1} />
-      </g>
-    );
-  }
-  return null;
-};
-
-const PropActionFx: React.FC<{
-  skel: SkeletonProfile;
-  rig: BodyRig;
-  f: number;
-  shL: { x: number; y: number };
-  shR: { x: number; y: number };
-  productColors?: [string, string];
-  outColor: string;
-}> = ({ skel, rig, f, shL, shR, productColors, outColor }) => {
-  const fx = rig.propFx;
-  if (!fx) return null;
-  const lm = skel.landmarks;
-  const ks = skel.bodyType === 'child' ? 0.78 : 1;
-
-  if (fx === 'heartPop') {
-    const endR = getArmEndpoint(skel, shR, rig.R_arm, 38);
-    const lift = (f % 30) * 1.4;
-    const op = 0.35 + 0.65 * Math.sin(((f % 30) / 30) * Math.PI);
-    return (
-      <g transform={`translate(${endR.px},${endR.py - 20 - lift}) scale(${0.85 + op * 0.4})`} opacity={op}>
-        <path d="M0,10 C-22,-6 -12,-24 0,-12 C12,-24 22,-6 0,10 Z" fill="#ff4d7d" stroke="#ffffff" strokeWidth={2.8} />
-      </g>
-    );
-  }
-
-  if (fx === 'overheadHeart') {
-    const pulse = 1 + Math.sin(f / 5) * 0.12;
-    const heartY = skel.bodyType === 'child' ? lm.chinY + 26 : lm.crownY - 26;
-    return (
-      <g transform={`translate(200,${heartY}) scale(${1.35 * pulse})`}>
-        <path d="M0,10 C-22,-6 -12,-24 0,-12 C12,-24 22,-6 0,10 Z" fill="#ff4d7d" stroke="#ffffff" strokeWidth={2.5} />
-      </g>
-    );
-  }
-
-  if (fx === 'clapSpark') {
-    const endL = getArmEndpoint(skel, shL, rig.L_arm, 22);
-    const endR = getArmEndpoint(skel, shR, rig.R_arm, 22);
-    const cx = (endL.px + endR.px) / 2;
-    const cy = (endL.py + endR.py) / 2;
-    return (
-      <g transform={`translate(${cx},${cy})`}>
-        <path d="M-34,-20 A36,36 0 0 0 -34,20 M34,-20 A36,36 0 0 1 34,20" fill="none" stroke="#f59e0b" strokeWidth={4} strokeLinecap="round" />
-        <g stroke="#fbbf24" strokeWidth={4} strokeLinecap="round">
-          {Array.from({ length: 8 }, (_, i) => {
-            const a = (i / 8) * Math.PI * 2 + 0.35;
-            return <line key={i} x1={Math.cos(a) * 24} y1={Math.sin(a) * 24} x2={Math.cos(a) * 44} y2={Math.sin(a) * 44} />;
-          })}
-        </g>
-      </g>
-    );
-  }
-
-  if (fx === 'sprayMist') {
-    const p = rig.actionProgress ?? 0.7;
-    if (p < 0.15) return null;
-    const cx = 200 + lm.cheekOffsetX * 0.65;
-    const cy = lm.cheekY;
-    return (
-      <g opacity={0.55 + p * 0.45}>
-        <circle cx={cx + 8} cy={cy - 10} r={4} fill="#e0f2fe" stroke="#0284c7" strokeWidth={1.5} />
-        <circle cx={cx - 4} cy={cy + 8} r={3.2} fill="#e0f2fe" stroke="#0284c7" strokeWidth={1.4} />
-        <circle cx={cx + 16} cy={cy + 12} r={3.6} fill="#e0f2fe" stroke="#0284c7" strokeWidth={1.4} />
-        <Star x={cx + 24} y={cy - 22} r={11 + p * 4} o={0.95} color="#38bdf8" />
-        <Star x={cx - 12} y={cy - 16} r={9 + p * 3} o={0.85} color="#0284c7" />
-      </g>
-    );
-  }
-
-  if (fx === 'creamDrop') {
-    const endL = getArmEndpoint(skel, shL, rig.L_arm, 19);
-    return (
-      <g transform={`translate(${endL.px + 2},${endL.py - 5})`}>
-        <ellipse cx={0} cy={0} rx={11} ry={6} fill="#ffffff" stroke="#0284c7" strokeWidth={2.2} />
-        <path d="M-4,-1 Q0,-9 4,-1 Z" fill="#ffffff" />
-      </g>
-    );
-  }
-
-  if (fx === 'creamCheekDabs') {
-    return (
-      <g fill="#ffffff" stroke="#38bdf8" strokeWidth={1.6}>
-        <circle cx={200 - lm.cheekOffsetX * 0.78} cy={lm.cheekY - 4} r={5} />
-        <circle cx={200 - lm.cheekOffsetX * 0.62} cy={lm.cheekY + 8} r={3.8} />
-        <circle cx={200 + lm.cheekOffsetX * 0.72} cy={lm.cheekY - 6} r={5.2} />
-        <circle cx={200 + lm.cheekOffsetX * 0.56} cy={lm.cheekY + 7} r={4} />
-      </g>
-    );
-  }
-
-  if (fx === 'patGlow') {
-    const r = 16 + ((f % 20) / 20) * 18;
-    const op = 1 - (f % 20) / 20;
-    return (
-      <g fill="none" stroke="#f472b6" strokeWidth={2.5} opacity={op * 0.85}>
-        <circle cx={200 - lm.cheekOffsetX * 0.75} cy={lm.cheekY} r={r} />
-        <circle cx={200 + lm.cheekOffsetX * 0.75} cy={lm.cheekY} r={r} />
-      </g>
-    );
-  }
-
-  if (fx === 'shampooFoam') {
-    const wob = Math.sin(f / 4) * 3;
-    const topY = lm.crownY + 12;
-    return (
-      <g transform={`translate(200,${topY + wob})`} fill="#ffffff" stroke="#38bdf8" strokeWidth={2.6}>
-        <circle cx={-48} cy={14} r={22} />
-        <circle cx={-22} cy={-2} r={28} />
-        <circle cx={14} cy={-6} r={30} />
-        <circle cx={46} cy={12} r={22} />
-        <circle cx={-6} cy={14} r={24} stroke="none" />
-        <circle cx={24} cy={12} r={22} stroke="none" />
-        <circle cx={-66} cy={-16 - (f % 24)} r={6} fill="#e0f2fe" />
-        <circle cx={68} cy={-22 - ((f + 12) % 24)} r={7.5} fill="#e0f2fe" />
-      </g>
-    );
-  }
-
-  if (fx === 'scentWaves') {
-    const lift = (f % 28) * 0.8;
-    return (
-      <g transform={`translate(216,${lm.noseY + 18 - lift})`} fill="none" stroke="#f472b6" strokeWidth={3} strokeLinecap="round" opacity={0.82}>
-        <path d="M-12,12 Q-18,2 -10,-6 Q-4,-14 -12,-22" />
-        <path d="M4,14 Q-2,4 6,-4 Q12,-12 4,-20" stroke="#38bdf8" />
-      </g>
-    );
-  }
-
-  if (fx === 'questionMark') {
-    const bobQ = Math.sin(f / 5) * 4;
-    return (
-      <g transform={`translate(${200 + lm.earOffsetX + 18},${lm.eyeY - 36 + bobQ})`}>
-        <path d="M-8,-14 C-8,-24 10,-24 10,-12 C10,-4 0,-3 0,5" fill="none" stroke="#e11d48" strokeWidth={5.5} strokeLinecap="round" />
-        <circle cx={0} cy={15} r={3.5} fill="#e11d48" />
-      </g>
-    );
-  }
-
-  if (fx === 'ctaArrows') {
-    const endL = getArmEndpoint(skel, shL, rig.L_arm, 38);
-    const shift = (f % 18) * 1.4;
-    return (
-      <g transform={`translate(${endL.px - 16 - shift * 0.6},${endL.py + 18 + shift}) rotate(38)`} fill="none" stroke="#ff3b5c" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="-12,-8 0,6 12,-8" />
-        <polyline points="-12,6 0,20 12,6" opacity={0.65} />
-      </g>
-    );
-  }
-
-  if (fx === 'secretWhisper') {
-    return (
-      <g transform={`translate(${200 + 68 * ks},${lm.mouthY - 4})`} stroke="#f59e0b" strokeWidth={3.2} fill="none" strokeLinecap="round">
-        <path d="M0,-8 A14,14 0 0 1 0,12" />
-        <path d="M10,-14 A22,22 0 0 1 10,18" opacity={0.7} />
-      </g>
-    );
-  }
-
-  if (fx === 'jarScoop') {
-    const endR = getArmEndpoint(skel, shR, rig.R_arm, 32);
-    return <circle cx={endR.px - 4} cy={endR.py + 2} r={5.2} fill="#ffffff" stroke="#0284c7" strokeWidth={1.8} />;
-  }
-
-  if (fx === 'pickupPedestal') {
-    const p = rig.actionProgress ?? 0;
-    const hasPickedUp = Boolean(rig.R_arm.hand.prop);
-    const pedX = 200 + skel.shHalfW + 44 * ks;
-    const pedTopY = skel.pelvisY + 4 * ks;
-    return (
-      <g>
-        <g transform={`translate(${pedX},${pedTopY}) scale(${ks})`}>
-          <ellipse cx={0} cy={4} rx={44} ry={10} fill="#cbd5e1" stroke={outColor} strokeWidth={3} />
-          <rect x={-36} y={4} width={72} height={18} rx={4} fill="#f8fafc" stroke={outColor} strokeWidth={3} />
-          <ellipse cx={0} cy={2} rx={32} ry={6} fill="#e0f2fe" />
-        </g>
-        {!hasPickedUp && (
-          <g transform={`translate(${pedX},${pedTopY - 52 * ks})`}>
-            <ProductTube colors={productColors} size={1.04 * ks} />
-          </g>
-        )}
-        {p > 0.3 && p < 0.52 && (
-          <circle
-            cx={pedX}
-            cy={pedTopY - 52 * ks}
-            r={28 + (p - 0.3) * 110}
-            fill="none"
-            stroke="#0284c7"
-            strokeWidth={3.2}
-            opacity={1 - (p - 0.3) / 0.22}
-          />
-        )}
-      </g>
-    );
-  }
-
-  return null;
-};
 
 // ---------------- Lớp Phủ Khung Xương Toàn Thân ----------------
 const BodyRigOverlay: React.FC<{ skel: SkeletonProfile; rig: BodyRig }> = ({ skel, rig }) => {
@@ -673,40 +415,6 @@ const BodyRigOverlay: React.FC<{ skel: SkeletonProfile; rig: BodyRig }> = ({ ske
   );
 };
 
-const applyHandOverride = (arm: ArmRig, preset?: Actor['handL']): ArmRig =>
-  preset ? { ...arm, hand: resolveHandPreset(preset) } : arm;
-
-const mergeRig = (base: BodyRig, ov?: PartialRigOverride): BodyRig => {
-  if (!ov) return base;
-  return {
-    ...base,
-    ...ov,
-    L_arm: ov.L_arm
-      ? { ...base.L_arm, ...ov.L_arm, hand: ov.L_arm.hand ? { ...base.L_arm.hand, ...ov.L_arm.hand } : base.L_arm.hand }
-      : base.L_arm,
-    R_arm: ov.R_arm
-      ? { ...base.R_arm, ...ov.R_arm, hand: ov.R_arm.hand ? { ...base.R_arm.hand, ...ov.R_arm.hand } : base.R_arm.hand }
-      : base.R_arm,
-    L_leg: ov.L_leg ? { ...base.L_leg, ...ov.L_leg } : base.L_leg,
-    R_leg: ov.R_leg ? { ...base.R_leg, ...ov.R_leg } : base.R_leg,
-  };
-};
-
-const computeSoleY = (skel: SkeletonProfile, hipY: number, leg: LegRig): number => {
-  const d1 = dirVec(leg.thigh);
-  const d2 = dirVec(leg.thigh + leg.knee);
-  const tLen = skel.thigh * (leg.thighScale ?? 1);
-  const sLen = skel.shin * (leg.shinScale ?? 1);
-  const ankleY = hipY + d1.y * tLen + d2.y * sLen;
-  return ankleY + skel.shoeH;
-};
-
-const resolveArmLayer = (arm: ArmRig): 'back' | 'overTorso' | 'overHead' => {
-  if (arm.lowerLayer && arm.lowerLayer !== 'back') return arm.lowerLayer;
-  if (arm.upperLayer === 'front') return 'overTorso';
-  return 'back';
-};
-
 let uidCounter = 0;
 
 export const Character: React.FC<{
@@ -715,21 +423,51 @@ export const Character: React.FC<{
   f: number;
   env: number;
   productColors?: [string, string];
+  productCutoutUrl?: string;
+  productAspect?: number;
   fps?: number;
   skinOpacity?: number;
   shotFrames?: number;
   visualStyle?: ArtStyle;
-}> = ({
-  def,
-  actor,
-  f,
-  env,
-  productColors,
-  fps = 30,
-  skinOpacity = 1,
-  shotFrames,
-  visualStyle,
-}) => {
+  characterMode?: CharacterRenderMode;
+}> = (props) => {
+  const {
+    def,
+    actor,
+    f,
+    env,
+    productColors,
+    productCutoutUrl,
+    productAspect,
+    fps = 30,
+    skinOpacity = 1,
+    shotFrames,
+    visualStyle,
+    characterMode = 'classic',
+  } = props;
+
+  // Chế độ Phương án B (aiPack) hoặc Phương án C (hybrid): dùng Chibi AI PNG Pack cho nhân vật có packId
+  if ((characterMode === 'aiPack' || characterMode === 'hybrid') && def.packId && CHIBI_PACKS[def.packId]) {
+    return (
+      <ChibiPackCharacter
+        pack={CHIBI_PACKS[def.packId]}
+        def={def}
+        actor={actor}
+        f={f}
+        env={env}
+        productColors={productColors}
+        productCutoutUrl={productCutoutUrl}
+        productAspect={productAspect}
+        fps={fps}
+        skinOpacity={skinOpacity}
+        shotFrames={shotFrames}
+        visualStyle={visualStyle}
+      />
+    );
+  }
+
+  const isSticker = characterMode === 'sticker' || characterMode === 'hybrid';
+  const effectiveCutoutUrl = actor.useRealProduct === false ? undefined : productCutoutUrl;
   const [uid] = React.useState(() => `c${uidCounter++}`);
   const pose: Pose = actor.pose ?? 'idle';
   const expr: Expr = actor.expr ?? (pose === 'shy' ? 'shy' : 'neutral');
@@ -737,8 +475,8 @@ export const Character: React.FC<{
 
   const fullDef = resolveCompleteCharDef(def, visualStyle);
   const art = ART_STYLE_MAP[fullDef.artStyle] ?? ART_STYLE_MAP.webtoon;
-  const out = art.lineColor;
-  const sw = art.lineWeight;
+  const out = characterMode === 'hybrid' ? '#352023' : art.lineColor;
+  const sw = art.lineWeight * (isSticker ? 1.15 : 1);
 
   // Hỗ trợ biến đổi hình thể trực tiếp trong cảnh (vd: morphFrom: 'maleShort' -> build: 'maleTall')
   let morphProgress: number | undefined;
@@ -865,7 +603,10 @@ export const Character: React.FC<{
         skin={skin}
         side={side}
         productColors={productColors}
+        productCutoutUrl={effectiveCutoutUrl}
+        productAspect={productAspect}
         bridgeUpperSkin={tucked}
+        chibiMitten={isSticker}
         art={art}
       />
     );
@@ -1116,7 +857,7 @@ export const Character: React.FC<{
                     ry={expr === 'shy' ? 20 : 16}
                     fill={`url(#${blushGradId})`}
                   />
-                  {(expr === 'shy' || expr === 'love') && (
+                  {!isSticker && (expr === 'shy' || expr === 'love') && (
                     <path
                       transform={`translate(${fShift * 0.85},0)`}
                       d="M104,272 l8,-9 M116,274 l8,-9 M128,276 l8,-9 M140,277 l7,-8 M264,272 l8,-9 M276,274 l8,-9 M288,276 l8,-9 M300,277 l7,-8"
@@ -1143,6 +884,7 @@ export const Character: React.FC<{
                   scaleX={eyeScaleL}
                   uid={uid}
                   art={art}
+                  stickerMode={isSticker}
                 />
                 <ModernEyeView
                   cx={246 + fShift}
@@ -1159,6 +901,7 @@ export const Character: React.FC<{
                   scaleX={eyeScaleR}
                   uid={uid}
                   art={art}
+                  stickerMode={isSticker}
                 />
 
                 {/* Mũi, nốt ruồi, lúm đồng tiền, tàn nhang, râu */}
@@ -1170,6 +913,7 @@ export const Character: React.FC<{
                   expr={expr}
                   art={art}
                   cheekFullness={skel.cheekFullness}
+                  stickerMode={isSticker}
                 />
 
                 {/* Miệng & Môi */}
@@ -1220,7 +964,7 @@ export const Character: React.FC<{
                   ))}
 
                 {/* Mái tóc trước & Chân mày */}
-                <HairFrontView def={fullDef} faceTurn={ft} isChild={isChild} art={art} uid={uid} />
+                <HairFrontView def={fullDef} faceTurn={ft} isChild={isChild} art={art} uid={uid} stickerMode={isSticker} />
                 <ModernBrowsView
                   expr={expr}
                   color={shade(fullDef.hairColor, -14)}
@@ -1228,6 +972,7 @@ export const Character: React.FC<{
                   isMale={isMale}
                   isChild={isChild}
                   shiftX={fShift}
+                  stickerMode={isSticker}
                 />
 
                 {/* Phụ kiện cài tóc, băng đô tai thỏ, mũ */}
@@ -1236,7 +981,13 @@ export const Character: React.FC<{
             </g>
 
             {/* 5. Vật phẩm cầm 2 tay ở trung tâm ngực */}
-            <CenterHeldObject skel={skel} rig={rig} productColors={productColors} />
+            <CenterHeldObject
+              skel={skel}
+              rig={rig}
+              productColors={productColors}
+              productCutoutUrl={effectiveCutoutUrl}
+              productAspect={productAspect}
+            />
 
             {/* 6. Bàn tay & Đạo cụ tiền cảnh */}
             {armKeys.map((kSide) => renderArmForePart(kSide, 'overHead'))}

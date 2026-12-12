@@ -80,10 +80,14 @@ def norm(y, peak=0.9):
     return y / m * peak * fade
 
 
-def save(name, y):
+def save(name, y, force=False):
     OUT.mkdir(parents=True, exist_ok=True)
+    target = OUT / f"{name}.wav"
+    if not force and target.exists():
+        print(f"{name}.wav  (giữ bản Mixkit/hiện có)")
+        return
     y = np.int16(np.clip(norm(y), -1, 1) * 32767)
-    with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
+    with wave.open(str(target), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(SR)

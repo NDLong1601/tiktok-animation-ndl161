@@ -46,6 +46,241 @@
           "shirt": "#0d9488"
         }
       ]
+    },
+    {
+      "project": "awsooyor-sua-rua-mat-v2",
+      "updatedAt": "2026-12-05T18:03:35.360Z",
+      "visualStyle": "pastel",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "female|femaleBalanced|vlineSoft|catWing|bob|cardigan|pleatedSkirt|hairClipDuo|#ff9f1c|#34221b",
+          "hair": "bob",
+          "topStyle": "cardigan",
+          "faceStyle": "vlineSoft",
+          "eyeStyle": "catWing",
+          "bodyBuild": "femaleBalanced",
+          "shirt": "#ff9f1c"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "male|maleTall|stubbleCool|glassGradient|buzzFade|buttonShirt|cargoPants|none|#8338ec|#4a3b59",
+          "hair": "buzzFade",
+          "topStyle": "buttonShirt",
+          "faceStyle": "stubbleCool",
+          "eyeStyle": "glassGradient",
+          "bodyBuild": "maleTall",
+          "shirt": "#8338ec"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "male|maleMuscular|mustacheRetro|crescentWarm|short|tshirtCrew|joggerTrack|earbudsWireless|#2ec4b6|#a47148",
+          "hair": "short",
+          "topStyle": "tshirtCrew",
+          "faceStyle": "mustacheRetro",
+          "eyeStyle": "crescentWarm",
+          "bodyBuild": "maleMuscular",
+          "shirt": "#2ec4b6"
+        },
+        {
+          "id": "crush",
+          "signature": "male|maleTall|squareHero|sleepySoft|sideSweptMale|officeTie|stripedSlacks|squareGlasses|#4ea8de|#2c364f",
+          "hair": "sideSweptMale",
+          "topStyle": "officeTie",
+          "faceStyle": "squareHero",
+          "eyeStyle": "sleepySoft",
+          "bodyBuild": "maleTall",
+          "shirt": "#4ea8de"
+        }
+      ]
+    },
+    {
+      "project": "awsooyor-sua-rua-mat-v3",
+      "updatedAt": "2026-12-06T10:10:17.729Z",
+      "visualStyle": "anime",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "custom|female|femaleSlim|pearGentle|almondClarity|sidePonytail|blouseBow|pleatedSkirt|pearlEarrings|#ef476f|#a47148",
+          "hair": "sidePonytail",
+          "topStyle": "blouseBow",
+          "faceStyle": "pearGentle",
+          "eyeStyle": "almondClarity",
+          "bodyBuild": "femaleSlim",
+          "shirt": "#ef476f"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "custom|male|maleBalanced|gentleExpert|amberJewel|ahogeFluffy|tshirtRinger|cargoPants|neckHeadphones|#7209b7|#2c364f",
+          "hair": "ahogeFluffy",
+          "topStyle": "tshirtRinger",
+          "faceStyle": "gentleExpert",
+          "eyeStyle": "amberJewel",
+          "bodyBuild": "maleBalanced",
+          "shirt": "#7209b7"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "custom|male|maleAthletic|fullBeardWarm|energeticWide|pompadour|jerseySport|sportShorts|sportSweatband|#00b4d8|#73482f",
+          "hair": "pompadour",
+          "topStyle": "jerseySport",
+          "faceStyle": "fullBeardWarm",
+          "eyeStyle": "energeticWide",
+          "bodyBuild": "maleAthletic",
+          "shirt": "#00b4d8"
+        },
+        {
+          "id": "crush",
+          "signature": "custom|male|maleFit|diamondChic|oceanCrystal|wolfCut|poloShirt|denimShorts|beanieHat|#fb8500|#34221b",
+          "hair": "wolfCut",
+          "topStyle": "poloShirt",
+          "faceStyle": "diamondChic",
+          "eyeStyle": "oceanCrystal",
+          "bodyBuild": "maleFit",
+          "shirt": "#fb8500"
+        }
+      ]
+    },
+    {
+      "project": "awsooyor-phuong-an-a",
+      "updatedAt": "2026-12-06T11:16:13.531Z",
+      "visualStyle": "anime",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "custom|female|femaleSlim|pearGentle|almondClarity|sidePonytail|blouseBow|pleatedSkirt|pearlEarrings|#ef476f|#a47148",
+          "hair": "sidePonytail",
+          "topStyle": "blouseBow",
+          "faceStyle": "pearGentle",
+          "eyeStyle": "almondClarity",
+          "bodyBuild": "femaleSlim",
+          "shirt": "#ef476f"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "custom|male|maleBalanced|gentleExpert|amberJewel|ahogeFluffy|tshirtRinger|cargoPants|neckHeadphones|#7209b7|#2c364f",
+          "hair": "ahogeFluffy",
+          "topStyle": "tshirtRinger",
+          "faceStyle": "gentleExpert",
+          "eyeStyle": "amberJewel",
+          "bodyBuild": "maleBalanced",
+          "shirt": "#7209b7"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "custom|male|maleAthletic|boyishFresh|energeticWide|pompadour|jerseySport|sportShorts|sportSweatband|#00b4d8|#73482f",
+          "hair": "pompadour",
+          "topStyle": "jerseySport",
+          "faceStyle": "boyishFresh",
+          "eyeStyle": "energeticWide",
+          "bodyBuild": "maleAthletic",
+          "shirt": "#00b4d8"
+        },
+        {
+          "id": "crush",
+          "signature": "custom|male|maleFit|diamondChic|oceanCrystal|wolfCut|poloShirt|denimShorts|beanieHat|#fb8500|#34221b",
+          "hair": "wolfCut",
+          "topStyle": "poloShirt",
+          "faceStyle": "diamondChic",
+          "eyeStyle": "oceanCrystal",
+          "bodyBuild": "maleFit",
+          "shirt": "#fb8500"
+        }
+      ]
+    },
+    {
+      "project": "awsooyor-phuong-an-b",
+      "updatedAt": "2026-12-06T11:18:25.947Z",
+      "visualStyle": "anime",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "custom|female|femaleSlim|pearGentle|almondClarity|sidePonytail|blouseBow|pleatedSkirt|pearlEarrings|#ef476f|#a47148",
+          "hair": "sidePonytail",
+          "topStyle": "blouseBow",
+          "faceStyle": "pearGentle",
+          "eyeStyle": "almondClarity",
+          "bodyBuild": "femaleSlim",
+          "shirt": "#ef476f"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "custom|male|maleBalanced|gentleExpert|amberJewel|ahogeFluffy|tshirtRinger|cargoPants|neckHeadphones|#7209b7|#2c364f",
+          "hair": "ahogeFluffy",
+          "topStyle": "tshirtRinger",
+          "faceStyle": "gentleExpert",
+          "eyeStyle": "amberJewel",
+          "bodyBuild": "maleBalanced",
+          "shirt": "#7209b7"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "custom|male|maleAthletic|fullBeardWarm|energeticWide|pompadour|jerseySport|sportShorts|sportSweatband|#00b4d8|#73482f",
+          "hair": "pompadour",
+          "topStyle": "jerseySport",
+          "faceStyle": "fullBeardWarm",
+          "eyeStyle": "energeticWide",
+          "bodyBuild": "maleAthletic",
+          "shirt": "#00b4d8"
+        },
+        {
+          "id": "crush",
+          "signature": "custom|male|maleFit|diamondChic|oceanCrystal|wolfCut|poloShirt|denimShorts|beanieHat|#fb8500|#34221b",
+          "hair": "wolfCut",
+          "topStyle": "poloShirt",
+          "faceStyle": "diamondChic",
+          "eyeStyle": "oceanCrystal",
+          "bodyBuild": "maleFit",
+          "shirt": "#fb8500"
+        }
+      ]
+    },
+    {
+      "project": "awsooyor-phuong-an-c",
+      "updatedAt": "2026-12-06T11:21:04.103Z",
+      "visualStyle": "anime",
+      "characters": [
+        {
+          "id": "me",
+          "signature": "custom|female|femaleSlim|pearGentle|almondClarity|sidePonytail|blouseBow|pleatedSkirt|pearlEarrings|#ef476f|#a47148",
+          "hair": "sidePonytail",
+          "topStyle": "blouseBow",
+          "faceStyle": "pearGentle",
+          "eyeStyle": "almondClarity",
+          "bodyBuild": "femaleSlim",
+          "shirt": "#ef476f"
+        },
+        {
+          "id": "ban_nam",
+          "signature": "custom|male|maleBalanced|gentleExpert|amberJewel|ahogeFluffy|tshirtRinger|cargoPants|neckHeadphones|#7209b7|#2c364f",
+          "hair": "ahogeFluffy",
+          "topStyle": "tshirtRinger",
+          "faceStyle": "gentleExpert",
+          "eyeStyle": "amberJewel",
+          "bodyBuild": "maleBalanced",
+          "shirt": "#7209b7"
+        },
+        {
+          "id": "ban_nam2",
+          "signature": "custom|male|maleAthletic|boyishFresh|energeticWide|pompadour|jerseySport|sportShorts|sportSweatband|#00b4d8|#73482f",
+          "hair": "pompadour",
+          "topStyle": "jerseySport",
+          "faceStyle": "boyishFresh",
+          "eyeStyle": "energeticWide",
+          "bodyBuild": "maleAthletic",
+          "shirt": "#00b4d8"
+        },
+        {
+          "id": "crush",
+          "signature": "custom|male|maleFit|diamondChic|oceanCrystal|wolfCut|poloShirt|denimShorts|beanieHat|#fb8500|#34221b",
+          "hair": "wolfCut",
+          "topStyle": "poloShirt",
+          "faceStyle": "diamondChic",
+          "eyeStyle": "oceanCrystal",
+          "bodyBuild": "maleFit",
+          "shirt": "#fb8500"
+        }
+      ]
     }
   ]
 }

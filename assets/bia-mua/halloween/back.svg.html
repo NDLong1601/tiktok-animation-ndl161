@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>
+
+html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+svg { display: block; width: 1080px; height: 1920px; }
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <filter id="glowBlur"><feGaussianBlur stdDeviation="20"/></filter>
+    <linearGradient id="spookyFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <radialGradient id="pumpkinG" cx="38%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#FDBA74"/><stop offset="50%" stop-color="#EA580C"/><stop offset="100%" stop-color="#7C2D12"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="540" cy="360" rx="470" ry="185" fill="#F97316" opacity="0.22" filter="url(#glowBlur)"/>
+  <rect x="26" y="230" width="1028" height="1450" rx="34" fill="none" stroke="url(#spookyFrame)" stroke-width="5.0" opacity="0.88"/>
+  <rect x="38" y="242" width="1004" height="1426" rx="26" fill="none" stroke="url(#spookyFrame)" stroke-width="2" opacity="0.48"/>
+  <path d="M 28 280 Q 75 275 88 232 M 28 320 Q 100 308 122 232" fill="none" stroke="#FDE047" stroke-width="1.6" opacity="0.35"/>
+  <path d="M 1052 280 Q 1005 275 992 232 M 1052 320 Q 980 308 958 232" fill="none" stroke="#FDE047" stroke-width="1.6" opacity="0.35"/>
+  <polygon transform="translate(86,280) rotate(-14) scale(1.1)" points="0,-8 8,-18 15,-8 38,-22 32,2 22,0 14,12 0,15 -14,12 -22,0 -32,2 -38,-22 -15,-8 -8,-18" fill="#1E1032" stroke="#F59E0B" stroke-width="2.4" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.5))"/>
+  <polygon transform="translate(994,280) rotate(14) scale(1.1)" points="0,-8 8,-18 15,-8 38,-22 32,2 22,0 14,12 0,15 -14,12 -22,0 -32,2 -38,-22 -15,-8 -8,-18" fill="#1E1032" stroke="#F59E0B" stroke-width="2.4" filter="drop-shadow(0 4px 8px rgba(0,0,0,0.5))"/>
+  <g transform="translate(94,1612)" filter="drop-shadow(0 6px 12px rgba(0,0,0,0.55))">
+    <rect x="-5" y="-38" width="10" height="16" rx="3" fill="#15803D"/>
+    <ellipse cx="0" cy="0" rx="36" ry="29" fill="url(#pumpkinG)" stroke="#431407" stroke-width="2.6"/>
+    <ellipse cx="0" cy="0" rx="18" ry="29" fill="none" stroke="#9A3412" stroke-width="2" opacity="0.5"/>
+    <polygon points="-16,-8 -6,-8 -11,-17" fill="#FEF08A"/>
+    <polygon points="6,-8 16,-8 11,-17" fill="#FEF08A"/>
+    <path d="M -17 4 Q 0 18 17 4 L 11 10 L -11 10 Z" fill="#FEF08A"/>
+  </g>
+  <g transform="translate(986,1612)" filter="drop-shadow(0 6px 12px rgba(0,0,0,0.55))">
+    <rect x="-5" y="-38" width="10" height="16" rx="3" fill="#15803D"/>
+    <ellipse cx="0" cy="0" rx="36" ry="29" fill="url(#pumpkinG)" stroke="#431407" stroke-width="2.6"/>
+    <ellipse cx="0" cy="0" rx="18" ry="29" fill="none" stroke="#9A3412" stroke-width="2" opacity="0.5"/>
+    <polygon points="-16,-8 -6,-8 -11,-17" fill="#FEF08A"/>
+    <polygon points="6,-8 16,-8 11,-17" fill="#FEF08A"/>
+    <path d="M -17 4 Q 0 18 17 4 L 11 10 L -11 10 Z" fill="#FEF08A"/>
+  </g>
+</svg>
+</body>
+</html>

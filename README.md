@@ -149,11 +149,15 @@ node scripts/render.mjs projects/ten-san-pham
 | `scene` | bối cảnh (xem [mục 5](#5-thư-viện-có-sẵn)); `tint` đổi màu nền cho `studio`/`closeup` |
 | `camera.zoom`, `panX`, `panY` | zoom và lia máy từ giá trị đầu đến cuối cảnh, hậu cảnh trôi chậm hơn (parallax) |
 | `actors[]` | `id` nhân vật, `x`/`y` vị trí chân (tỉ lệ 0–1), `scale`, `pose`, `expr`, `handL`/`handR` (dáng bàn tay 5 ngón), `showRig` (hiện khung xương), `glow`, `oily`, `flip`, `look` (-1/1), `talking` (nhép miệng), `enter` (pop/left/right/none) |
-| `product` | `hero` = ảnh sản phẩm to giữa màn hình; `card` = nhỏ, đặt theo `x`/`y`/`scale` |
+| `product` | `hero` / `pedestal` = sản phẩm tách nền lơ lửng trên bệ tỏa sáng; `card` = sticker gọn đặt theo `x`/`y`/`scale` |
+| `bench` | đặc tả mặt bàn / cận bàn tay Show, Don't Tell (`pickup`, `squeezeFoam`, `wipeClean`, `moistureTouch`, `oilBlot`, `calendarCheck`, `priceTag`, `pourFilter`) dùng với `scene: "bench"` |
+| `mg[]` | Motion Graphics (`chu`, `so`, `nhan`, `tem`, `gach`, `soSanh`) nhấn từ khóa và số liệu |
+| `transition`, `punch`, `shake` | Chuyển cảnh 5 frame không blur (`slideLeft`, `slideRight`, `pushUp`, `zoomPop`, `wipeLeft`), nảy `punch` và rung `shake` |
 | `label` | nhãn chữ thường; thêm `tx`/`ty` để vẽ đường chỉ vào đối tượng |
 | `badge` | nhãn tròn đỏ góc trên phải, ví dụ `"ƯU ĐÃI"` |
 | `fx[]` | hiệu ứng hình (xem [mục 5](#5-thư-viện-có-sẵn)) |
 | `sfx[]`, `noAutoSfx` | thêm SFX tay / tắt SFX tự động cho cảnh |
+| `cover` | cấu hình poster ảnh bìa TikTok (`line1`, `line2`, `theme`, `badge`, `stillTime`) -> xuất `out/<ten>-anh-bia.jpg` |
 
 Vị trí gợi ý: cảnh rộng `y` 0.86–0.9, `scale` 0.9–1.15; cận mặt `y: 1.2, scale: 2.3, enter: "none"`. Phụ đề ở `y` 0.69, nên đặt mặt nhân vật trên 0.6 hoặc dưới 0.8.
 
@@ -207,7 +211,7 @@ Dáng bàn tay (`handL` / `handR`): `relaxed` · `open` · `splay` · `fist` · 
 
 ![Bối cảnh](docs/images/boi-canh.jpg)
 
-`street` · `bedroom` · `bathroom` · `classroom` · `studio` · `closeup`
+`street` · `cafe` · `office` · `gym` · `livingRoom` · `bedroom` · `bathroom` · `classroom` · `studio` · `closeup`
 
 ### Hiệu ứng hình (`fx`)
 
@@ -244,12 +248,14 @@ SFX tự gắn khi render, không cần khai báo:
 - Tắt: `"noAutoSfx": true` (một cảnh) hoặc `"autoSfx": false` (cả video). Giảm chung: `"sfxVolume": 0.7`
 - Âm thanh được tạo bằng `python3 pipeline/make_sfx.py`. Muốn âm thật hơn, đặt file `.wav` **cùng tên** vào `public/sfx/` để thay.
 
-**Nhạc nền**: chép file nhạc vào thư mục dự án và thêm vào `shots.json`:
+**Nhạc nền tự động (Sidechain Ducking)**: mặc định `musicAuto` bật (`public/music/relaxed.mp3` hoặc `musicPreset: "upbeat"`), tự hạ xuống dưới giọng đọc (~`-14 dB`) khi có lời thoại và nâng mượt ở khoảng nghỉ. Muốn dùng nhạc riêng, đặt file nhạc vào thư mục dự án và thêm vào `shots.json`:
 
 ```json
 "music": "nhac-nen.mp3",
-"musicVolume": 0.1
+"musicVolume": 0.32
 ```
+
+Sau khi render MP4, `scripts/render.mjs` tự động chuẩn hóa âm lượng về `-15 LUFS`, xuất phụ đề `out/<ten>.srt` và tạo poster bìa TikTok `out/<ten>-anh-bia.jpg` qua `scripts/make_cover.py`.
 
 ## 7. Dùng với Antigravity & Claude (skill)
 
@@ -265,13 +271,15 @@ Xem mẫu khung xương & dáng tay trực quan trong Remotion Studio (`npm run 
 
 | Đường dẫn | Nội dung |
 | --- | --- |
+| `pipeline/prepare_product.py` | Tách nền ảnh sản phẩm (`rembg`) -> `product-cutout.png` & `product-sticker.png` |
 | `pipeline/transcribe.py` | Bóc lời thoại + mốc thời gian từng từ + biên độ giọng |
-| `pipeline/make_sfx.py` | Tổng hợp 15 hiệu ứng âm thanh vào `public/sfx/` |
-| `scripts/render.mjs` | Kiểm tra shot list, chép tài nguyên, render mp4 (`--stills`, `--prepare`, `--out`) |
-| `src/Video.tsx` | Ghép cảnh, camera, nhãn, badge, ảnh sản phẩm, phụ đề, SFX |
-| `src/characters/` | Nhân vật SVG: tư thế, biểu cảm, chớp mắt, nhép miệng, đổ bóng |
-| `src/scenes/` | 6 bối cảnh, mỗi bối cảnh 3 lớp (xa / giữa / tiền cảnh) |
-| `src/fx/` | Hiệu ứng hình |
+| `pipeline/make_sfx.py` | Tổng hợp/fallback hiệu ứng âm thanh vào `public/sfx/` (kèm kho Mixkit thật) |
+| `scripts/make_cover.py` | Tạo ảnh bìa poster TikTok 1080×1920 chuẩn vùng lưới 3:4 |
+| `scripts/render.mjs` | Kiểm tra shot list, tách nền, render mp4, loudnorm `-15 LUFS`, xuất `.srt` & ảnh bìa |
+| `src/Video.tsx` | Ghép cảnh, chuyển cảnh, nhãn, badge, sản phẩm tách nền, phụ đề 1 dòng, SFX & nhạc nền ducking |
+| `src/characters/` | Nhân vật SVG: 30×8 bộ phận, 48 tư thế, 30 bàn tay 21 khớp cầm trực tiếp sản phẩm thật |
+| `src/scenes/` | 10 bối cảnh sống động, mỗi bối cảnh 3 lớp (xa / giữa / tiền cảnh) |
+| `src/fx/` | Hiệu ứng hình (`Fx.tsx`) + Motion Graphics nhấn ý chính (`MotionGraphics.tsx`) |
 | `src/types.ts` | Kiểu dữ liệu đầy đủ của `shots.json` |
 | `projects/awsooyor-sua-rua-mat/` | Dự án mẫu hoàn chỉnh |
 | `skill/SKILL.md` | Quy tắc cho Claude |

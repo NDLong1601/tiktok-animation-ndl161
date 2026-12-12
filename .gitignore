@@ -4,3 +4,19 @@ public/projects/
 *.log
 .DS_Store
 __pycache__/
+papercraft-source.zip
+
+# Ignore generated per-product renders & workspace runs while keeping reference samples
+papercraft/projects/
+papercraft/films/*
+!papercraft/films/awsooyor/
+!papercraft/films/xsport-bao-tay-gym/
+papercraft/films/*/frames/
+papercraft/films/*/review/
+papercraft/films/*/still/
+papercraft/films/*/package/
+
+projects/*
+!projects/.character-history.json
+!projects/awsooyor-sua-rua-mat/
+!projects/xsport-bao-tay-gym/

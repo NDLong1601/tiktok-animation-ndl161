@@ -48,8 +48,8 @@ def load_16k(src: Path) -> np.ndarray:
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "a.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "16000", str(out)], check=True)
-        w = wave.open(str(out))
-        return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+        with wave.open(str(out)) as w:
+            return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 
 
 def recognize(x: np.ndarray, d: Path):

@@ -291,12 +291,83 @@ export type HandPreset =
   | 'countOne' | 'countTwo' | 'countThree' | 'waveSpread';
 
 export type Expr = 'neutral' | 'happy' | 'sad' | 'shy' | 'surprised' | 'smug' | 'love' | 'worried';
-export type SceneName = 'street' | 'bedroom' | 'bathroom' | 'classroom' | 'studio' | 'closeup' | 'cafe';
+export type SceneName =
+  | 'street'
+  | 'bedroom'
+  | 'bathroom'
+  | 'classroom'
+  | 'studio'
+  | 'closeup'
+  | 'cafe'
+  | 'office'
+  | 'gym'
+  | 'livingRoom'
+  | 'bench';
+
+export type BenchAction =
+  | 'pickup'
+  | 'squeezeFoam'
+  | 'wipeClean'
+  | 'moistureTouch'
+  | 'oilBlot'
+  | 'calendarCheck'
+  | 'priceTag'
+  | 'pourFilter';
+
+export type BenchSurface = 'wood' | 'sink' | 'vanity' | 'cool';
+
+export type BenchSpec = {
+  /** Thao tác tay cận cảnh theo chuẩn Show, Don't Tell (biến đổi vật lý nhìn thấy ngay 0 -> 1) */
+  action: BenchAction;
+  /** ID nhân vật thực hiện thao tác tay (tự đồng bộ màu da, màu tay áo và nét vẽ) */
+  actorId?: string;
+  /** Bề mặt bàn / bồn rửa cận cảnh */
+  surface?: BenchSurface;
+  /** Chữ ngắn gắn trực tiếp lên đạo cụ thật (ví dụ giá trên mác, số lần trên lịch, nhãn ô đối chứng) */
+  propLabel?: string;
+  propSub?: string;
+};
 export type Fx =
   | 'dust' | 'sparkle' | 'sunrays' | 'bubbles' | 'foam' | 'dirtAway' | 'droplets'
   | 'hearts' | 'sunmoon' | 'cart' | 'flash' | 'oilShine';
+export type TransitionType = 'none' | 'slideLeft' | 'slideRight' | 'pushUp' | 'zoomPop' | 'wipeLeft';
+
+export type MgKind = 'chu' | 'so' | 'nhan' | 'gach' | 'tem' | 'soSanh';
+export type MgTone = 'pain' | 'solution' | 'neutral';
+export type MgItem = {
+  kind: MgKind;
+  /** Vị trí tâm (chu, so, tem, gach, soSanh) hoặc vị trí thẻ chữ (nhan), tỉ lệ 0..1 theo khung 1080×1920 */
+  x?: number;
+  y?: number;
+  /** Điểm neo đầu mũi tên/chấm chỉ vào đối tượng (dùng cho kind: 'nhan'), tỉ lệ 0..1 */
+  ax?: number;
+  ay?: number;
+  text?: string;
+  sub?: string;
+  /** Chạy số cho kind: 'so' */
+  from?: number;
+  to?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  tone?: MgTone;
+  color?: string;
+  /** Giây bắt đầu tính từ đầu shot (mặc định 0.1) & thời lượng hiển thị (mặc định gần hết shot) */
+  at?: number;
+  dur?: number;
+  scale?: number;
+  rot?: number;
+  /** 2 cột so sánh cho kind: 'soSanh' */
+  cols?: { label: string; value: number; unit?: string }[];
+};
+
+export type CharacterRenderMode = 'classic' | 'sticker' | 'aiPack' | 'hybrid';
 
 export type CharDef = {
+  /** Mã nghề nghiệp / phong cách định danh sẵn trong Kho 56+ Preset (ví dụ: 'doctor_female', 'beauty_blogger', 'ceo_male'...) */
+  profession?: string;
+  /** Mã gói nhân vật Chibi AI cắt khớp (ví dụ: 'chibi-me', 'chibi-ban-nam'...) dùng cho chế độ aiPack / hybrid */
+  packId?: string;
   gender: 'female' | 'male';
   /** Loại khung xương gốc: 'female' (nữ), 'male' (nam), 'child' (trẻ em). Mặc định suy từ bodyBuild hoặc gender */
   bodyType?: BodyType;
@@ -377,6 +448,8 @@ export type Actor = {
   enter?: 'pop' | 'left' | 'right' | 'none';
   /** nhìn về phía: -1 trái, 1 phải */
   look?: number;
+  /** Gắn trực tiếp ảnh sản phẩm đã tách nền vào bàn tay 21 khớp khi cầm/xịt/bôi (mặc định true nếu có productCutout) */
+  useRealProduct?: boolean;
 };
 
 export type Label = { text: string; x: number; y: number; tx?: number; ty?: number };
@@ -388,8 +461,18 @@ export type Shot = {
   camera?: { zoom?: [number, number]; panX?: [number, number]; panY?: [number, number] };
   actors?: Actor[];
   fx?: Fx[];
+  /** Đặc tả mặt bàn / cận bàn tay thao tác với sản phẩm & đạo cụ (Show, Don't Tell, dùng với scene: 'bench') */
+  bench?: BenchSpec;
+  /** Motion graphic nhấn ý chính (chữ nổi, số đếm, nhãn trỏ chuẩn, gạch bỏ, tem, cột so sánh) */
+  mg?: MgItem[];
+  /** Chuyển cảnh mượt nhẹ 5 frame ở đầu shot (không dùng blur nặng) */
+  transition?: TransitionType;
+  /** Zoom nhấn nhịp đầu shot (hoặc hệ số 0.04..0.1) */
+  punch?: boolean | number;
+  /** Rung khung nhẹ đầu shot cho khoảnh khắc bất ngờ / vấn đề */
+  shake?: boolean | number;
   label?: Label;
-  product?: { mode: 'hero' | 'card'; x?: number; y?: number; scale?: number };
+  product?: { mode: 'hero' | 'card' | 'pedestal'; x?: number; y?: number; scale?: number };
   badge?: string;
   /** màu nền cho scene closeup / studio */
   tint?: string;
@@ -401,19 +484,56 @@ export type Shot = {
   note?: string;
 };
 
+export type CoverSpec = {
+  /** Dòng tiêu đề trên (chữ 3D lớn, ví dụ: "DA PHÁT SÁNG") */
+  line1?: string;
+  /** Dòng thanh màu nghiêng dưới (ví dụ: "NHỜ BÍ MẬT NÀY?") */
+  line2?: string;
+  /** Chủ đề màu poster chuẩn video-doc-san-pham: 'auto' (theo mùa), 'mac-dinh', 'dong', 'noel', 'xuan', 'tet', 'he', 'thu', 'sale' */
+  theme?: string;
+  /** Nhãn con dấu răng cưa góc sản phẩm (ví dụ: "XEM\nNGAY", "REVIEW\nTHẬT", "DEAL\nHỜI") */
+  badge?: string;
+  /** Mốc giây lấy frame sạch làm nền poster (tự động chọn shot đẹp nếu bỏ trống) */
+  stillTime?: number;
+  /** Hệ số phóng cận nhẹ khung still khi dựng ảnh bìa (mặc định tự cân theo cảnh) */
+  zoom?: number;
+};
+
 export type Spec = {
   title?: string;
+  /** Chế độ dựng nhân vật: 'sticker' (Phương án A - Chibi Sticker SVG), 'aiPack' (Phương án B - Chibi AI PNG Pack), 'hybrid' (Phương án C - Chính dùng AI Pack + Phụ dùng Chibi Sticker) */
+  characterMode?: CharacterRenderMode;
   /** Phong cách nét vẽ & bảng màu chung cho video (mỗi video dùng 1 phong cách riêng) */
   visualStyle?: ArtStyle;
   productImage?: string;
+  /** Ảnh sản phẩm đã tách nền RGBA trong suốt (tự sinh bởi pipeline/prepare_product.py) */
+  productCutout?: string;
+  /** Tỉ lệ ngang/dọc thực tế (width / height) của ảnh tách nền sản phẩm để bàn tay Edge-Wrap kẹp đúng rìa vật */
+  productAspect?: number;
   /** màu thân và màu nhấn của sản phẩm vẽ trong tay nhân vật */
   productColors?: [string, string];
   productName?: string;
   characters: Record<string, CharDef>;
   shots: Shot[];
-  captions?: { enabled?: boolean; maxWords?: number; y?: number; highlight?: string };
+  captions?: {
+    enabled?: boolean;
+    maxWords?: number;
+    maxChars?: number;
+    y?: number;
+    highlight?: string;
+    style?: 'pill' | 'outline';
+  };
+  /** Đường dẫn nhạc nền riêng (trong thư mục dự án) hoặc để trống để tự dùng nhạc mặc định */
   music?: string;
+  /** Tự động chèn nhạc nền relaxed.mp3 kèm sidechain ducking theo giọng (mặc định true) */
+  musicAuto?: boolean;
+  /** Tên preset nhạc hệ thống nếu không cung cấp music riêng ('relaxed' | 'upbeat') */
+  musicPreset?: 'relaxed' | 'upbeat';
   musicVolume?: number;
+  /** Cấu hình poster ảnh bìa TikTok 1080×1920 */
+  cover?: CoverSpec;
+  /** Tăng tốc hậu kỳ nhẹ cho nhịp TikTok (ví dụ 1.08), mặc định 1.0 */
+  speed?: number;
   /** tự gắn SFX theo cảnh / hiệu ứng / biểu cảm (mặc định bật) */
   autoSfx?: boolean;
   /** nhân âm lượng toàn bộ SFX (mặc định 1) */
@@ -430,4 +550,10 @@ export type Timeline = {
   env: number[];
 };
 
-export type VideoProps = { project: string; timeline: Timeline; spec: Spec };
+export type VideoProps = {
+  project: string;
+  timeline: Timeline;
+  spec: Spec;
+  /** Ẩn phụ đề/nhãn phụ khi render frame sạch cho ảnh bìa */
+  hideCaptions?: boolean;
+};

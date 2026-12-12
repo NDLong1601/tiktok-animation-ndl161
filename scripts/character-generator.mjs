@@ -16,7 +16,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECTS_DIR = path.join(ROOT, 'projects');
 const HISTORY_FILE = path.join(PROJECTS_DIR, '.character-history.json');
+const PROFESSIONS_FILE = path.join(ROOT, 'src', 'characters', 'professions.json');
 const RECENT_WINDOW = 12; // Đảm bảo không trùng nhân vật trong ít nhất 12 video gần nhất (> 10 video)
+
+const PROFESSIONS_DATA = JSON.parse(fs.readFileSync(PROFESSIONS_FILE, 'utf8'));
+export const PROFESSION_PRESETS = PROFESSIONS_DATA.presets ?? [];
+export const PROFESSION_MAP = Object.fromEntries(PROFESSION_PRESETS.map((p) => [p.id, p]));
+const PROFESSION_CATEGORY_IDS = new Set((PROFESSIONS_DATA.categories ?? []).map((c) => c.id));
 
 export const ART_STYLES = [
   'webtoon', 'anime', 'pastel', 'pop', 'storybook', 'sleek',
@@ -121,8 +127,11 @@ const COLOR_SETS = [
   { shirt: '#00b4d8', accent: '#caf0f8', pants: '#03045e', shoes: '#0077b6' },
 ];
 
-export const computeCharSignature = (def) =>
-  [
+export const computeCharSignature = (rawDef) => {
+  const base = rawDef?.profession && PROFESSION_MAP[rawDef.profession] ? PROFESSION_MAP[rawDef.profession].def : {};
+  const def = { ...base, ...rawDef };
+  return [
+    def.profession ?? 'custom',
     def.gender,
     def.bodyBuild ?? def.bodyType ?? 'default',
     def.faceStyle ?? 'default',
@@ -134,6 +143,7 @@ export const computeCharSignature = (def) =>
     def.shirt,
     def.hairColor,
   ].join('|');
+};
 
 export const loadHistory = () => {
   fs.mkdirSync(PROJECTS_DIR, { recursive: true });
@@ -350,7 +360,34 @@ export const generateFreshCast = (projectName, roleSpecs, seedSalt = '') => {
   const visualStyle = pickAvoiding(ART_STYLES, usedStyles, rng);
 
   const characters = {};
+  const usedProfessions = new Set();
+  for (const entry of recent) {
+    for (const ch of entry.characters ?? []) {
+      const pMatch = String(ch.signature ?? '').split('|')[0];
+      if (pMatch && pMatch !== 'custom') usedProfessions.add(pMatch);
+    }
+  }
+
   for (const { id, role } of roleSpecs) {
+    // 1. Hỗ trợ chọn trực tiếp 1 trong 56 nghề nghiệp (ví dụ: bs:doctor_female, me:beauty_blogger)
+    //    hoặc chọn theo 1 trong 6 nhóm ngành (medical | genz | office | sport | family | service) tự tránh trùng!
+    if (PROFESSION_MAP[role] || PROFESSION_CATEGORY_IDS.has(role)) {
+      let chosenProf = PROFESSION_MAP[role];
+      if (!chosenProf) {
+        const catPool = PROFESSION_PRESETS.filter((p) => p.category === role);
+        const freshPool = catPool.filter((p) => !usedProfessions.has(p.id));
+        const list = freshPool.length > 0 ? freshPool : catPool;
+        chosenProf = list[Math.floor(rng() * list.length)];
+      }
+      usedProfessions.add(chosenProf.id);
+      characters[id] = {
+        profession: chosenProf.id,
+        ...chosenProf.def,
+        artStyle: visualStyle,
+      };
+      continue;
+    }
+
     const preset = ROLE_PRESETS[role] ?? (role === 'male' ? ROLE_PRESETS.maleLead : ROLE_PRESETS.femaleLead);
     const female = preset.gender === 'female';
     const isChild = preset.bodyType === 'child';
@@ -388,6 +425,7 @@ export const generateFreshCast = (projectName, roleSpecs, seedSalt = '') => {
         gender: preset.gender,
         ...(isChild ? { bodyType: 'child' } : {}),
         bodyBuild,
+        // Đồng bộ visualStyle chung cho toàn bộ dàn nhân vật trong cùng video
         artStyle: visualStyle,
         skin,
         faceStyle,
@@ -430,6 +468,18 @@ if (isMain) {
     const i = args.indexOf(k);
     return i >= 0 ? args[i + 1] : undefined;
   };
+
+  if (args.includes('--list-professions')) {
+    console.log(`=== Kho ${PROFESSION_PRESETS.length} Nghề Nghiệp & Phong Cách Thương Mại TikTok ===`);
+    for (const cat of PROFESSIONS_DATA.categories ?? []) {
+      const items = PROFESSION_PRESETS.filter((p) => p.category === cat.id);
+      console.log(`\n[${cat.id}] ${cat.labelVi} (${items.length}):`);
+      for (const it of items) {
+        console.log(`  - ${it.id.padEnd(28)} : ${it.labelVi} (${it.def.gender}, ${it.def.topStyle}, ${it.def.hair})`);
+      }
+    }
+    process.exit(0);
+  }
 
   if (args.includes('--history')) {
     const hist = loadHistory().slice(-RECENT_WINDOW);
@@ -476,11 +526,14 @@ if (isMain) {
     const shotsFile = path.join(targetDir, 'shots.json');
     if (fs.existsSync(shotsFile)) {
       const spec = JSON.parse(fs.readFileSync(shotsFile, 'utf8'));
-      spec.visualStyle = result.visualStyle;
+      const lockedStyle = spec.visualStyle ?? result.visualStyle;
+      spec.visualStyle = lockedStyle;
+      for (const ch of Object.values(result.characters)) ch.artStyle = lockedStyle;
       spec.characters = { ...spec.characters, ...result.characters };
+      for (const ch of Object.values(spec.characters)) ch.artStyle = lockedStyle;
       fs.writeFileSync(shotsFile, JSON.stringify(spec, null, 2));
       saveProjectToHistory(projName, spec);
-      console.log(`Đã ghi visualStyle="${result.visualStyle}" và ${Object.keys(result.characters).length} nhân vật mới vào ${shotsFile}`);
+      console.log(`Đã ghi visualStyle="${lockedStyle}" và ${Object.keys(result.characters).length} nhân vật mới đồng bộ vào ${shotsFile}`);
     }
   }
 

@@ -37,10 +37,10 @@ export const FxLayer: React.FC<{ fx: Fx[]; f: number; n: number; seed: number }>
           );
         case 'sunrays':
           return (
-            <g key={k} opacity={0.35} style={{ mixBlendMode: 'screen' }}>
-              {Array.from({ length: 9 }, (_, i) => {
-                const a = (i / 9) * Math.PI * 0.6 + 0.15 + Math.sin(f / 40) * 0.03;
-                return <polygon key={i} points={`980,-60 ${980 - Math.cos(a) * 2600},${-60 + Math.sin(a) * 2600} ${980 - Math.cos(a + 0.05) * 2600},${-60 + Math.sin(a + 0.05) * 2600}`} fill="#fff7cf" />;
+            <g key={k} opacity={0.22} style={{ mixBlendMode: 'screen' }}>
+              {Array.from({ length: 8 }, (_, i) => {
+                const a = (i / 8) * Math.PI * 0.56 + 0.14 + Math.sin(f / 40) * 0.03;
+                return <polygon key={i} points={`1040,-120 ${1040 - Math.cos(a) * 2600},${-120 + Math.sin(a) * 2600} ${1040 - Math.cos(a + 0.045) * 2600},${-120 + Math.sin(a + 0.045) * 2600}`} fill="#fff7cf" />;
               })}
             </g>
           );
@@ -62,13 +62,28 @@ export const FxLayer: React.FC<{ fx: Fx[]; f: number; n: number; seed: number }>
             </g>
           );
         case 'foam': {
-          const g = Math.min(1, f / 20);
+          const g = Math.min(1, f / 18);
           return (
             <g key={k}>
-              {Array.from({ length: 34 }, (_, i) => {
-                const a = rand(i + 11) * Math.PI * 2;
-                const d = (120 + rand(i + 21) * 120) * g;
-                return <circle key={i} cx={540 + Math.cos(a) * d * 1.5} cy={1000 + Math.sin(a) * d * 0.9 + Math.sin(f / 6 + i) * 4} r={(22 + rand(i) * 34) * g} fill="#ffffff" stroke="#d6eefc" strokeWidth={4} opacity={0.95} />;
+              {Array.from({ length: 28 }, (_, i) => {
+                // Cụm bọt rửa mặt tập trung hai bên má & quanh bàn tay, tránh mắt/mũi/trán
+                const side = i % 2 === 0 ? -1 : 1;
+                const a = (i / 28) * Math.PI * 2;
+                const spreadX = side * (126 + rand(i + 11) * 72) * g + Math.cos(a) * 26 * g;
+                const spreadY = 30 * Math.sin(a) + (rand(i + 21) - 0.35) * 115 * g;
+                const r = (16 + rand(i) * 24) * g;
+                return (
+                  <circle
+                    key={i}
+                    cx={540 + spreadX}
+                    cy={1035 + spreadY + Math.sin(f / 6 + i) * 4}
+                    r={r}
+                    fill="#ffffff"
+                    stroke="#bae6fd"
+                    strokeWidth={3.5}
+                    opacity={0.92}
+                  />
+                );
               })}
             </g>
           );
@@ -99,7 +114,8 @@ export const FxLayer: React.FC<{ fx: Fx[]; f: number; n: number; seed: number }>
             <g key={k}>
               {Array.from({ length: 10 }, (_, i) => {
                 const t = ((f / 45) + rand(i + seed)) % 1;
-                return <Heart key={i} x={200 + rand(i * 3) * 680 + Math.sin(f / 9 + i) * 20} y={1300 - t * 900} s={1.4 + rand(i) * 1.4} o={Math.sin(t * Math.PI)} />;
+                const hx = i % 2 === 0 ? 70 + rand(i * 3) * 125 : 885 + rand(i * 3) * 125;
+                return <Heart key={i} x={hx + Math.sin(f / 9 + i) * 16} y={780 - t * 480} s={1.18 + rand(i) * 0.95} o={Math.sin(t * Math.PI) * 0.88} />;
               })}
             </g>
           );

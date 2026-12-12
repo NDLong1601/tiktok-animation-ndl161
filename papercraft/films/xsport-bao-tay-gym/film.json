@@ -1,0 +1,211 @@
+{
+  "duration": 34.9,
+  "timeline": "./timeline.json",
+  "product": {
+    "image": "product-cut.png",
+    "height": 4.8,
+    "tooth": 0.26,
+    "contact": 0.14
+  },
+  "atmosphere": {
+    "moteCount": 52,
+    "moteGlow": 1.25,
+    "moteColors": ["#ffe29a", "#ffc966", "#fff4d8"],
+    "fallers": true,
+    "fallerCount": 22,
+    "fallerCut": "petal",
+    "fallerColors": ["#f5b7c4", "#ffe49e", "#f7efe0"]
+  },
+  "puffs": [],
+  "wipes": [
+    { "t": 5.15, "dur": 0.52, "dir": 1 },
+    { "t": 15.52, "dur": 0.54, "dir": -1 }
+  ],
+  "bursts": [
+    { "t": 16.32, "at": "hero", "dx": 0, "dy": 3.9, "dz": 0.3, "count": 46, "sfx": "chime" },
+    { "t": 33.0, "at": "hero", "dx": 0, "dy": 3.9, "dz": 0.4, "count": 44, "sfx": "chime" }
+  ],
+  "stations": {
+    "gym":   { "x": -34, "z": -26, "kind": "gym", "time": "day" },
+    "date":  { "x": 34,  "z": -26, "kind": "date", "time": "night" },
+    "bench": { "x": -34, "z": 24,  "kind": "workbench", "time": "day" },
+    "hero":  { "x": 34,  "z": 24,  "kind": "hero", "time": "day" }
+  },
+  "props": [
+    { "id": "boyGym1", "type": "boy", "role": "gymer", "pose": "lift", "mood": "happy", "holdL": "dumbbell", "holdR": "dumbbell", "at": "gym", "dx": -1.35, "dz": -0.55, "scale": 1.04 },
+    { "id": "bar1", "type": "barbell", "at": "gym", "dx": -1.35, "dz": 0.65, "scale": 0.86 },
+    { "id": "ban01", "type": "banner", "text": "TẬP GYM 3 THÁNG", "at": "gym", "dx": 0, "dz": -4.6, "high": 5.1, "size": 0.72 },
+    { "id": "handCallus", "type": "callusHand", "mode": "callus", "at": "gym", "dx": 0.55, "dz": 0.45, "scale": 0.92 },
+    { "id": "padScour", "type": "scourPad", "at": "gym", "dx": 2.4, "dz": 1.3, "scale": 0.84, "yaw": -0.15 },
+
+    { "id": "boyDate", "type": "boy", "role": "date", "pose": "reachR", "mood": "happy", "color": "#45698c", "at": "date", "dx": -1.75, "dz": 0.15, "scale": 1.05 },
+    { "id": "girlDate", "type": "girl", "role": "date", "pose": "reachL", "mood": "happy", "color": "#e26274", "at": "date", "dx": 1.75, "dz": 0.15, "scale": 1.03 },
+    { "id": "heartDate", "type": "heart", "s": 0.82, "at": "date", "dx": 0, "dz": -0.85 },
+    { "id": "brushDate", "type": "scrubBrush", "at": "date", "dx": 0.05, "dz": 1.15, "scale": 0.94 },
+
+    { "id": "rigPull", "type": "pullupBar", "at": "gym", "dx": -1.1, "dz": -1.25, "scale": 0.86 },
+    { "id": "girlGym", "type": "girl", "role": "gymer", "pose": "lift", "mood": "pain", "color": "#e05263", "at": "gym", "dx": -1.1, "dz": 0.35, "scale": 1.02 },
+    { "id": "handBlister", "type": "callusHand", "mode": "blister", "at": "gym", "dx": 1.85, "dz": 0.7, "scale": 0.9, "yaw": -0.12 },
+
+    { "id": "pedHero", "type": "pedestal", "halo": true, "at": "hero", "dx": 0, "dz": 0 },
+    { "id": "gateHero", "type": "gateBox", "w": 6.2, "h": 6.3, "openAt": 15.82, "openDur": 0.85, "at": "hero", "dx": 0, "dz": 0.9 },
+    { "id": "prodHero", "type": "product", "image": "product-cut.png", "height": 4.4, "at": "hero", "dx": 0, "dz": 0.15, "dy": 1.68 },
+    { "id": "ban06", "type": "banner", "text": "BAO TAY GYM|X-SPORT", "stick": false, "bg": "#5c1f1a", "accent": "#efc264", "at": "hero", "dx": 0, "dz": 0.65, "high": 6.82, "size": 0.64 },
+    { "id": "badgeHero", "type": "badge", "text": "X-SPORT", "stick": false, "at": "hero", "dx": 1.50, "dz": -0.06, "dy": 4.92, "scale": 0.58 },
+    { "id": "cartHero", "type": "cart", "text": "Bấm giỏ hàng", "stick": false, "pointer": "downLeft", "at": "hero", "dx": -0.62, "dy": 1.48, "dz": 2.35, "scale": 0.56 },
+
+    { "id": "glovePalm", "type": "product", "image": "glove-palm.png", "height": 4.7, "at": "bench", "dx": -1.45, "dz": 0.3, "yaw": 0.12 },
+    { "id": "cushStack", "type": "cushionStack", "at": "bench", "dx": 1.48, "dz": 0.35, "scale": 0.82, "yaw": -0.14 },
+    { "id": "ban07", "type": "banner", "text": "ĐỆM DA LỘN|CHỐNG TRƠN TRƯỢT", "at": "bench", "dx": 0, "dz": -4.3, "high": 5.15, "size": 0.64 },
+    { "id": "sw1", "type": "drop", "s": 0.76, "at": "bench", "dx": 0.45, "dz": 1.45 },
+    { "id": "sw2", "type": "drop", "s": 0.82, "at": "bench", "dx": 1.85, "dz": 1.55 },
+    { "id": "sw3", "type": "drop", "s": 0.7, "at": "bench", "dx": 2.45, "dz": 0.65 },
+    { "id": "spB1", "type": "sparkle", "s": 0.72, "at": "bench", "dx": -2.45, "dz": 1.1 },
+    { "id": "spB2", "type": "sparkle", "s": 0.68, "at": "bench", "dx": 0.1, "dz": -0.6 },
+
+    { "id": "handPainBench", "type": "callusHand", "mode": "blister", "at": "bench", "dx": 1.65, "dz": 0.25, "scale": 0.84 },
+    { "id": "xStamp", "type": "crossOut", "size": 1.45, "at": "bench", "dx": 1.65, "dz": 0.8 },
+    { "id": "barCold", "type": "barbell", "cold": true, "stands": false, "w": 5.2, "barY": 1.15, "at": "bench", "dx": -0.1, "dz": 2.05, "scale": 0.82 },
+
+    { "id": "gloveBack", "type": "product", "image": "glove-back.png", "height": 4.7, "at": "bench", "dx": 0, "dz": 0.2, "dy": 0.45 },
+    { "id": "rigStretch", "type": "stretchRig", "radius": 2.95, "at": "bench", "dx": 0, "dz": 0.55, "dy": 2.95 },
+
+    { "id": "boyWin", "type": "boy", "role": "gymer", "pose": "flex", "mood": "happy", "gloves": true, "color": "#2c3345", "at": "gym", "dx": -1.9, "dz": 0.2, "scale": 1.05 },
+    { "id": "girlWin", "type": "girl", "role": "gymer", "pose": "cheer", "mood": "happy", "gloves": true, "color": "#e05263", "at": "gym", "dx": 1.9, "dz": 0.2, "scale": 1.03 },
+    { "id": "prodGymMini", "type": "product", "image": "product-cut.png", "height": 3.0, "at": "gym", "dx": 0, "dz": 1.15 },
+    { "id": "spG1", "type": "sparkle", "s": 0.8, "at": "gym", "dx": -2.75, "dz": 1.25 },
+    { "id": "spG2", "type": "sparkle", "s": 0.75, "at": "gym", "dx": 2.75, "dz": 1.25 },
+    { "id": "ban11", "type": "banner", "text": "THOÁNG KHÍ|KHÔNG HẦM BÍ", "at": "gym", "dx": 0, "dz": -4.5, "high": 5.15, "size": 0.7 }
+  ],
+  "events": [
+    { "t": 0.03, "up": ["boyGym1", "bar1", "ban01"], "stagger": 0.1 },
+    { "t": 2.15, "down": ["ban01", "bar1"] },
+    { "t": 2.28, "up": ["handCallus"] },
+    { "t": 3.84, "up": ["padScour"] },
+    { "t": 5.3,  "down": ["boyGym1", "handCallus", "padScour"] },
+
+    { "t": 5.18, "up": ["boyDate", "girlDate"], "stagger": 0.1 },
+    { "t": 5.75, "up": ["heartDate"] },
+    { "t": 7.02, "down": ["heartDate"] },
+    { "t": 8.55, "up": ["brushDate"] },
+
+    { "t": 11.52, "up": ["rigPull", "girlGym"], "stagger": 0.1 },
+    { "t": 14.15, "up": ["handBlister"] },
+    { "t": 15.7,  "down": ["rigPull", "girlGym", "handBlister"] },
+
+    { "t": 15.54, "up": ["pedHero", "gateHero"], "stagger": 0.06 },
+    { "t": 15.92, "up": ["prodHero"] },
+    { "t": 16.25, "up": ["ban06"] },
+    { "t": 18.65, "down": ["gateHero", "ban06"] },
+
+    { "t": 18.58, "up": ["glovePalm"] },
+    { "t": 19.45, "up": ["cushStack"] },
+    { "t": 19.75, "up": ["ban07"] },
+    { "t": 21.35, "up": ["spB1", "spB2"], "stagger": 0.08 },
+    { "t": 22.15, "up": ["sw1", "sw2", "sw3"], "stagger": 0.08 },
+    { "t": 23.32, "down": ["cushStack", "ban07", "sw1", "sw2", "sw3"] },
+
+    { "t": 23.55, "up": ["handPainBench"] },
+    { "t": 24.2,  "up": ["xStamp"] },
+    { "t": 25.15, "up": ["barCold"] },
+    { "t": 26.4,  "down": ["glovePalm", "handPainBench", "xStamp", "barCold", "spB1", "spB2"] },
+
+    { "t": 26.5,  "up": ["gloveBack"] },
+    { "t": 28.45, "up": ["rigStretch"] },
+
+    { "t": 30.48, "up": ["boyWin", "girlWin", "prodGymMini", "spG1", "spG2", "ban11"], "stagger": 0.08 },
+
+    { "t": 32.82, "up": ["badgeHero"] },
+    { "t": 32.92, "up": ["cartHero"] }
+  ],
+  "acts": [
+    { "id": "boyGym1",  "t": 2.25,  "pose": "inspectHand", "mood": "sad",   "holdL": "none", "holdR": "none", "dur": 0.3 },
+    { "id": "girlDate", "t": 7.04,  "pose": "recoil",      "mood": "shock", "dur": 0.22 },
+    { "id": "boyDate",  "t": 7.08,  "pose": "recoil",      "mood": "shock", "dur": 0.25 },
+    { "id": "boyDate",  "t": 9.35,  "pose": "shy",         "mood": "shy",   "dur": 0.32 },
+    { "id": "girlGym",  "t": 14.15, "pose": "inspectHand", "mood": "pain",  "dur": 0.3 }
+  ],
+  "moves": [
+    { "id": "boyDate",  "t": 5.18, "dur": 1.15, "from": [-1.25, 0], "style": "walk" },
+    { "id": "girlDate", "t": 5.18, "dur": 1.15, "from": [1.25, 0],  "style": "walk" },
+    { "id": "girlDate", "t": 7.04, "dur": 0.46, "to": [0.95, 0.1],  "style": "hop", "height": 0.85 },
+    { "id": "sw1",      "t": 22.3, "dur": 0.85, "to": [-0.9, 0.9],  "style": "glide" },
+    { "id": "sw2",      "t": 22.4, "dur": 0.85, "to": [0.7, 1.1],   "style": "glide" },
+    { "id": "sw3",      "t": 22.5, "dur": 0.85, "to": [1.1, 0.4],   "style": "glide" },
+    { "id": "boyWin",   "t": 30.5, "dur": 0.75, "to": [0, 0],       "style": "hop", "steps": 2, "height": 0.65 },
+    { "id": "girlWin",  "t": 30.6, "dur": 0.75, "to": [0, 0],       "style": "hop", "steps": 2, "height": 0.65 }
+  ],
+  "idle": {
+    "prodHero":    { "bob": 0.18, "hz": 0.65, "sway": 0.08 },
+    "glovePalm":   { "bob": 0.14, "hz": 0.6,  "sway": 0.07 },
+    "gloveBack":   { "bob": 0.15, "hz": 0.62, "sway": 0.08 },
+    "prodGymMini": { "bob": 0.14, "hz": 0.7,  "sway": 0.08 },
+    "badgeHero":   { "bob": 0.14, "hz": 0.85, "sway": 0.08 },
+    "cartHero":    { "bob": 0.10, "hz": 1.15, "sway": 0.05 },
+    "heartDate":   { "bob": 0.26, "hz": 0.9,  "sway": 0.12 },
+    "spB1":        { "bob": 0.2,  "hz": 0.8,  "sway": 0.1 },
+    "spB2":        { "bob": 0.2,  "hz": 0.75, "sway": 0.1 },
+    "spG1":        { "bob": 0.22, "hz": 0.85, "sway": 0.1 },
+    "spG2":        { "bob": 0.22, "hz": 0.8,  "sway": 0.1 }
+  },
+  "shots": [
+    {
+      "start": 0.0, "end": 2.25, "at": "gym", "mood": "dayBright", "punch": 2.0,
+      "target": [-0.3, 2.5, -0.25], "dist": [25.0, 22.0], "azim": [-0.26, 0.14], "pitch": [24, 21]
+    },
+    {
+      "start": 2.25, "end": 5.15, "at": "gym", "mood": "dayBright",
+      "target": [[0.05, 2.4, 0.0], [0.55, 2.35, 0.35]], "dist": [23.5, 20.5], "azim": [0.16, -0.2], "pitch": [22, 19]
+    },
+    {
+      "start": 5.15, "end": 7.8, "at": "date", "mood": "cozyNight", "shake": 0.5, "shakeAt": 7.04,
+      "target": [0.0, 2.45, -0.15], "dist": [25.2, 22.0], "azim": [-0.22, 0.2], "pitch": [23, 20]
+    },
+    {
+      "start": 7.8, "end": 11.5, "at": "date", "mood": "cozyNight",
+      "target": [0.05, 2.45, 0.1], "dist": [23.2, 21.0], "azim": [0.22, -0.24], "pitch": [21, 19]
+    },
+    {
+      "start": 11.5, "end": 15.52, "at": "gym", "mood": "dayBright",
+      "target": [[-0.55, 2.5, -0.2], [0.25, 2.45, 0.1]], "dist": [25.0, 21.5], "azim": [0.26, -0.18], "pitch": [23, 20]
+    },
+    {
+      "start": 15.52, "end": 18.55, "at": "hero", "mood": "heroBright", "punch": 2.4,
+      "target": [0.0, 3.4, 0.0], "dist": [27.8, 24.0], "azim": [-0.32, 0.3], "pitch": [24, 21]
+    },
+    {
+      "start": 18.55, "end": 21.15, "at": "bench", "mood": "benchDay",
+      "target": [0.0, 2.5, 0.1], "dist": [24.2, 21.6], "azim": [-0.22, 0.2], "pitch": [23, 20]
+    },
+    {
+      "start": 21.15, "end": 23.35, "at": "bench", "mood": "benchDay",
+      "target": [0.1, 2.5, 0.15], "dist": [21.6, 23.5], "azim": [0.2, -0.2], "pitch": [20, 22]
+    },
+    {
+      "start": 23.35, "end": 26.44, "at": "bench", "mood": "benchDay",
+      "target": [0.05, 2.45, 0.3], "dist": [24.2, 21.6], "azim": [-0.22, 0.22], "pitch": [22, 19]
+    },
+    {
+      "start": 26.44, "end": 30.45, "at": "bench", "mood": "benchDay", "punch": 1.6,
+      "target": [0.0, 2.85, 0.2], "dist": [24.5, 21.6], "azim": [0.26, -0.26], "pitch": [21, 18]
+    },
+    {
+      "start": 30.45, "end": 32.78, "at": "gym", "mood": "dayBright",
+      "target": [0.0, 2.45, 0.1], "dist": [24.0, 21.0], "azim": [-0.22, 0.22], "pitch": [22, 19]
+    },
+    {
+      "start": 32.78, "end": 34.9, "at": "hero", "mood": "heroBright", "punch": 1.6,
+      "target": [0.0, 2.18, 0.45], "dist": [26.8, 24.6], "azim": [-0.15, 0.13], "pitch": [21, 19]
+    }
+  ],
+  "cover": {
+    "t": 17.2,
+    "bg_t": 5.6,
+    "title": "Tay chai như bàn chải\nNgại nắm tay Crush?",
+    "sub": "Bao tay tập gym X-Sport",
+    "theme": "auto",
+    "style": "chibi",
+    "charKind": "boy",
+    "charGloves": true
+  }
+}

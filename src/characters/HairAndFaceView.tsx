@@ -72,10 +72,34 @@ export const FaceFeaturesView: React.FC<{
   expr: Expr;
   art: ArtStyleConfig;
   cheekFullness: number;
-}> = ({ faceStyle, skin, hairColor, fShift, expr, art, cheekFullness }) => {
+  stickerMode?: boolean;
+}> = ({ faceStyle, skin, hairColor, fShift, expr, art, cheekFullness, stickerMode = false }) => {
   const noseShadow = shade(skin, -48);
   const beardCol = shade(hairColor, -12);
   const nx = 200 + fShift * 1.1;
+
+  if (stickerMode) {
+    return (
+      <g>
+        {/* Mũi hạt đậu Chibi Sticker tối giản dễ thương */}
+        <path
+          d={`M${nx - 2},258 Q${nx + 1},263 ${nx + 3.5},259`}
+          fill="none"
+          stroke={shade(skin, -46)}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
+        {faceStyle === 'dimpleSweet' && (expr === 'happy' || expr === 'neutral' || expr === 'love' || expr === 'shy') && (
+          <g stroke={shade(skin, -42)} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.65}>
+            <path d={`M${148 + fShift},291 Q${143 + fShift},297 ${148 + fShift},303`} />
+            <path d={`M${252 + fShift},291 Q${257 + fShift},297 ${252 + fShift},303`} />
+          </g>
+        )}
+        {faceStyle === 'moleUnderEye' && <circle cx={268 + fShift} cy={255} r={2.5} fill="#3b2322" />}
+        {faceStyle === 'moleCheek' && <circle cx={264 + fShift * 0.9} cy={282} r={2.6} fill="#3b2322" />}
+      </g>
+    );
+  }
 
   return (
     <g>
@@ -390,6 +414,7 @@ export const ModernEyeView: React.FC<{
   scaleX?: number;
   uid: string;
   art: ArtStyleConfig;
+  stickerMode?: boolean;
 }> = ({
   cx,
   expr,
@@ -405,6 +430,7 @@ export const ModernEyeView: React.FC<{
   scaleX = 1,
   uid,
   art,
+  stickerMode = false,
 }) => {
   const cy = isChild ? 233 : 227;
   const color = eyeColor ?? EYE_COLOR_DEFAULTS[eyeStyle] ?? '#5c3828';
@@ -489,7 +515,8 @@ export const ModernEyeView: React.FC<{
 
   const ix = cx + look * 8.5 + side * -1.2;
   const iy = cy + (expr === 'sad' || expr === 'shy' ? 4.5 : 1.5);
-  const irisRy = (expr === 'surprised' ? ry * 0.72 : ry * 0.86) * (eyeStyle === 'minimalDot' as string ? 0.55 : 1);
+  const irisBoost = stickerMode ? 1.08 : 1;
+  const irisRy = (expr === 'surprised' ? ry * 0.72 : ry * 0.86) * (eyeStyle === 'minimalDot' as string ? 0.55 : 1) * irisBoost;
   const irisRx = irisRy * 0.9 * scaleX;
   const clipId = `ey_${uid}_${side}`;
 
@@ -546,7 +573,7 @@ export const ModernEyeView: React.FC<{
         {/* Bóng đổ dịu của hàng mi trên xuống lòng trắng */}
         <ellipse cx={cx} cy={cy - ry * 0.78} rx={rx * 1.1} ry={ry * 0.45} fill="#cbd5e1" opacity={0.55} />
 
-        {expr === 'love' ? (
+        {expr === 'love' && !stickerMode ? (
           <path
             transform={`translate(${ix},${iy + 2}) scale(1.18)`}
             d="M0,10 C-22,-6 -12,-24 0,-12 C12,-24 22,-6 0,10 Z"
@@ -573,7 +600,16 @@ export const ModernEyeView: React.FC<{
             <ellipse cx={ix} cy={iy - 1} rx={irisRx * 0.44} ry={irisRy * 0.46} fill="#1b121c" />
 
             {/* Đốm sáng phản quang theo từng kiểu mắt */}
-            {eyeStyle === 'idolStarry' ? (
+            {stickerMode && expr === 'love' ? (
+              <g>
+                <ellipse cx={ix - 6} cy={iy - 6.5} rx={5.8} ry={4.8} transform={`rotate(-20 ${ix - 6} ${iy - 6.5})`} fill="#ffffff" />
+                <path
+                  transform={`translate(${ix + 5.5},${iy + 5.5}) scale(0.36)`}
+                  d="M0,10 C-22,-6 -12,-24 0,-12 C12,-24 22,-6 0,10 Z"
+                  fill="#ff8fab"
+                />
+              </g>
+            ) : eyeStyle === 'idolStarry' ? (
               <g>
                 <path
                   transform={`translate(${ix - 6},${iy - 6}) scale(0.82)`}
@@ -673,7 +709,8 @@ export const ModernBrowsView: React.FC<{
   isMale: boolean;
   isChild: boolean;
   shiftX: number;
-}> = ({ expr, color, eyeStyle, isMale, isChild, shiftX }) => {
+  stickerMode?: boolean;
+}> = ({ expr, color, eyeStyle, isMale, isChild, shiftX, stickerMode = false }) => {
   const m: Record<Expr, [number, number, number]> = {
     neutral: [0, 0, 0],
     happy: [-7, -2, -6],
@@ -705,10 +742,12 @@ export const ModernBrowsView: React.FC<{
 
   return (
     <g fill="none" strokeLinecap="round">
-      <g stroke="#ffffff" strokeWidth={w + 3.5} opacity={0.3}>
-        {browPaths}
-      </g>
-      <g stroke={color} strokeWidth={w}>
+      {!stickerMode && (
+        <g stroke="#ffffff" strokeWidth={w + 3.5} opacity={0.3}>
+          {browPaths}
+        </g>
+      )}
+      <g stroke={color} strokeWidth={stickerMode ? Math.min(w, isMale ? 7.0 : 4.8) : w} opacity={stickerMode ? 0.86 : 1}>
         {browPaths}
       </g>
       {/* Vạch xẻ chân mày cá tính cho sportyFierce */}
@@ -952,63 +991,106 @@ export const HairFrontView: React.FC<{
   isChild: boolean;
   art: ArtStyleConfig;
   uid: string;
-}> = ({ def, faceTurn, isChild, art, uid }) => {
+  stickerMode?: boolean;
+}> = ({ def, faceTurn, isChild, art, uid, stickerMode = false }) => {
   const c = def.hairColor;
   const cTop = shade(c, 22);
   const cDark = shade(c, -28);
   const hl = def.hairHighlight ?? shade(c, 68);
   const out = art.lineColor;
-  const sw = art.lineWeight;
+  const sw = art.lineWeight * (stickerMode ? 1.12 : 1);
   const tx = faceTurn * 10;
   const gradId = `hg_${uid}`;
 
-  // Vòng sáng tóc thiên thần (Angel-ring specular) đặc trưng hoạt hình 2.5D hiện đại
-  const angelRing = (y = 122) => (
-    <g opacity={art.hairShineOpacity}>
-      <path
-        d={`M${126 + tx * 0.5},${y + 8} C${156 + tx * 0.5},${y - 16} ${244 + tx * 0.5},${y - 16} ${274 + tx * 0.5},${y + 6}`}
-        stroke={hl}
-        strokeWidth={10}
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        d={`M${148 + tx * 0.5},${y + 18} C${176 + tx * 0.5},${y + 4} ${224 + tx * 0.5},${y + 4} ${252 + tx * 0.5},${y + 16}`}
-        stroke="#ffffff"
-        strokeWidth={3.5}
-        fill="none"
-        strokeLinecap="round"
-        opacity={0.55}
-      />
-    </g>
-  );
+  // Vòng sáng tóc: bản sticker dùng đốm sáng hạt đậu mềm + chấm tròn giống tranh Chibi Hàn
+  const angelRing = (y = 122) =>
+    stickerMode ? (
+      <g opacity={Math.min(0.88, art.hairShineOpacity + 0.14)}>
+        <ellipse cx={154 + tx * 0.5} cy={y - 2} rx={22} ry={6.5} transform={`rotate(-16 ${154 + tx * 0.5} ${y - 2})`} fill={hl} />
+        <ellipse cx={246 + tx * 0.5} cy={y - 3} rx={19} ry={6.0} transform={`rotate(14 ${246 + tx * 0.5} ${y - 3})`} fill={hl} />
+        <circle cx={182 + tx * 0.5} cy={y - 10} r={4.2} fill="#ffffff" opacity={0.85} />
+        <circle cx={268 + tx * 0.5} cy={y + 3} r={3.5} fill="#ffffff" opacity={0.75} />
+      </g>
+    ) : (
+      <g opacity={art.hairShineOpacity}>
+        <path
+          d={`M${126 + tx * 0.5},${y + 8} C${156 + tx * 0.5},${y - 16} ${244 + tx * 0.5},${y - 16} ${274 + tx * 0.5},${y + 6}`}
+          stroke={hl}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d={`M${148 + tx * 0.5},${y + 18} C${176 + tx * 0.5},${y + 4} ${224 + tx * 0.5},${y + 4} ${252 + tx * 0.5},${y + 16}`}
+          stroke="#ffffff"
+          strokeWidth={3.5}
+          fill="none"
+          strokeLinecap="round"
+          opacity={0.55}
+        />
+      </g>
+    );
 
   // Bóng mềm của mái tóc đổ nhẹ lên trán
   const bangShadow = (d: string) => (
     <path d={d} fill={art.skinShadowTint} opacity={0.34} transform="translate(0, 7)" />
   );
 
+  // Render liền khối 2-pass (Stroke tất cả trước -> Fill tất cả sau) để tuyệt đối không có đường cắt ngang tai!
+  const renderSeamlessPaths = (paths: string[], shineY = 118, shadowIdx = paths.length - 1) => {
+    if (!stickerMode) {
+      return (
+        <g>
+          {paths[shadowIdx] && bangShadow(paths[shadowIdx])}
+          {paths.map((d, i) => (
+            <path key={i} d={d} fill={`url(#${gradId})`} stroke={out} strokeWidth={sw} strokeLinejoin="round" />
+          ))}
+          {angelRing(shineY)}
+        </g>
+      );
+    }
+    return (
+      <g>
+        {paths[shadowIdx] && bangShadow(paths[shadowIdx])}
+        <g stroke={out} strokeWidth={sw * 2} strokeLinejoin="round" strokeLinecap="round" fill={out}>
+          {paths.map((d, i) => (
+            <path key={`s-${i}`} d={d} />
+          ))}
+        </g>
+        <g fill={`url(#${gradId})`} stroke="none">
+          {paths.map((d, i) => (
+            <path key={`f-${i}`} d={d} />
+          ))}
+        </g>
+        {angelRing(shineY)}
+      </g>
+    );
+  };
+
+  const sideLocksLongPaths = (lockY: number) => [
+    `M72,202 C66,274 70,352 86,${lockY} C100,${lockY - 20} 106,348 110,280 C112,236 116,202 122,176 L76,184 Z`,
+    `M328,202 C334,274 330,352 314,${lockY} C300,${lockY - 20} 294,348 290,280 C288,236 284,202 278,176 L324,184 Z`,
+  ];
+
   const sideLocksLong = (lockY: number) => (
     <g>
-      <path
-        d={`M72,202 C66,274 70,352 86,${lockY} C100,${lockY - 20} 106,348 110,280 C112,236 116,202 122,176 L76,184 Z`}
-        fill={`url(#${gradId})`}
-        stroke={out}
-        strokeWidth={sw}
-        strokeLinejoin="round"
-      />
-      <path
-        d={`M328,202 C334,274 330,352 314,${lockY} C300,${lockY - 20} 294,348 290,280 C288,236 284,202 278,176 L324,184 Z`}
-        fill={`url(#${gradId})`}
-        stroke={out}
-        strokeWidth={sw}
-        strokeLinejoin="round"
-      />
+      {sideLocksLongPaths(lockY).map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          fill={`url(#${gradId})`}
+          stroke={out}
+          strokeWidth={sw}
+          strokeLinejoin="round"
+        />
+      ))}
     </g>
   );
 
   // Vòm mái thưa Hàn Quốc ôm kín thái dương mềm mại và tách lọn giữa trán tự nhiên
-  const airBangsCap = `M72,222 C62,112 122,58 200,58 C278,58 338,112 328,222 C314,204 298,194 ${282 + tx * 0.4},188 C272,196 258,200 ${244 + tx * 0.6},200 C246,180 242,164 234,154 C224,180 210,196 ${198 + tx * 0.6},200 C200,178 196,162 190,152 C176,180 158,196 ${142 + tx * 0.6},200 C146,182 144,166 138,156 C122,182 98,198 72,222 Z`;
+  const airBangsCap = stickerMode
+    ? `M72,222 C62,112 122,58 200,58 C278,58 338,112 328,222 C312,202 296,192 ${278 + tx * 0.4},188 C266,194 252,196 ${238 + tx * 0.6},194 C236,180 232,168 226,162 C216,184 206,194 ${196 + tx * 0.6},196 C194,180 190,168 184,162 C172,184 156,196 ${142 + tx * 0.6},194 C142,182 140,170 134,164 C118,186 96,200 72,222 Z`
+    : `M72,222 C62,112 122,58 200,58 C278,58 338,112 328,222 C314,204 298,194 ${282 + tx * 0.4},188 C272,196 258,200 ${244 + tx * 0.6},200 C246,180 242,164 234,154 C224,180 210,196 ${198 + tx * 0.6},200 C200,178 196,162 190,152 C176,180 158,196 ${142 + tx * 0.6},200 C146,182 144,166 138,156 C122,182 98,198 72,222 Z`;
 
   return (
     <g>
@@ -1025,7 +1107,9 @@ export const HairFrontView: React.FC<{
           case 'long':
           case 'longWavy':
           case 'halfUpRibbon':
-            return (
+            return stickerMode ? (
+              renderSeamlessPaths([...sideLocksLongPaths(isChild ? 388 : 432), airBangsCap], 118)
+            ) : (
               <g>
                 {sideLocksLong(isChild ? 388 : 432)}
                 {bangShadow(airBangsCap)}
@@ -1055,7 +1139,9 @@ export const HairFrontView: React.FC<{
 
           case 'bob':
           case 'shoulderFlip':
-            return (
+            return stickerMode ? (
+              renderSeamlessPaths([...sideLocksLongPaths(348), airBangsCap], 118)
+            ) : (
               <g>
                 {sideLocksLong(348)}
                 {bangShadow(airBangsCap)}
@@ -1064,8 +1150,12 @@ export const HairFrontView: React.FC<{
               </g>
             );
 
-          case 'wolfCut':
-            return (
+          case 'wolfCut': {
+            const wolfSides = 'M72,216 C64,248 62,272 68,278 C78,274 84,268 88,266 C80,296 76,318 80,328 C92,318 102,306 108,298 L118,204 Z M328,216 C336,248 338,272 332,278 C322,274 316,268 312,266 C320,296 324,318 320,328 C308,318 298,306 292,298 L282,204 Z';
+            const wolfTop = 'M70,222 C58,112 120,56 200,56 C280,56 342,112 330,222 C314,188 294,172 268,162 C258,184 250,196 244,196 C236,180 230,166 224,158 C214,182 206,196 200,200 C194,196 186,182 176,158 C170,166 164,180 156,196 C150,196 142,184 132,162 C106,172 86,188 70,222 Z';
+            return stickerMode ? (
+              renderSeamlessPaths([wolfSides, wolfTop], 114)
+            ) : (
               <g>
                 <path
                   d="M72,216 L60,278 L88,266 L76,328 L108,298 L116,204 Z M328,216 L340,278 L312,266 L324,328 L292,298 L284,204 Z"
@@ -1084,6 +1174,7 @@ export const HairFrontView: React.FC<{
                 {angelRing(114)}
               </g>
             );
+          }
 
           case 'pixieChic':
             return (
@@ -1107,8 +1198,11 @@ export const HairFrontView: React.FC<{
           case 'sidePonytail':
           case 'twinTails':
           case 'twinBraids':
-          case 'sideBraid':
-            return (
+          case 'sideBraid': {
+            const gentleSideLocks = 'M78,202 C74,244 79,282 93,308 C98,282 102,244 109,198 Z M322,202 C326,244 321,282 307,308 C302,282 298,244 291,198 Z';
+            return stickerMode ? (
+              renderSeamlessPaths([gentleSideLocks, airBangsCap], 118)
+            ) : (
               <g>
                 {/* Hai lọn tóc mai mềm buông nhẹ ôm gò má */}
                 <path
@@ -1123,6 +1217,7 @@ export const HairFrontView: React.FC<{
                 {angelRing(118)}
               </g>
             );
+          }
 
           case 'longSidePart': {
             const sideSweep = `M72,226 C62,112 122,58 204,58 C284,58 340,114 328,226 C324,288 320,362 308,422 C292,392 288,318 282,248 C276,198 258,164 236,138 C206,178 156,198 112,208 C110,276 106,356 92,422 C76,364 68,290 72,226 Z`;
@@ -1277,7 +1372,9 @@ export const HairFrontView: React.FC<{
           }
 
           case 'ahogeFluffy': {
-            const fluffy = `M72,224 C62,116 122,62 200,62 C278,62 338,116 328,224 C314,192 292,172 266,164 L250,190 L228,164 L204,194 L182,162 L156,192 L138,164 C110,172 86,192 72,224 Z`;
+            const fluffy = stickerMode
+              ? `M72,224 C62,116 122,62 200,62 C278,62 338,116 328,224 C314,194 292,178 268,172 C258,190 250,196 244,192 C236,184 230,174 224,168 C214,186 206,194 200,194 C192,190 186,176 178,166 C168,184 158,192 150,190 C142,182 138,172 134,166 C108,176 86,194 72,224 Z`
+              : `M72,224 C62,116 122,62 200,62 C278,62 338,116 328,224 C314,192 292,172 266,164 L250,190 L228,164 L204,194 L182,162 L156,192 L138,164 C110,172 86,192 72,224 Z`;
             return (
               <g>
                 {/* Chỏm tóc Ahoge cong nhún sinh động trên đỉnh đầu */}
@@ -1297,8 +1394,13 @@ export const HairFrontView: React.FC<{
 
           case 'short':
           default: {
-            const twoBlock = `M72,226 C62,116 122,60 202,60 C284,60 338,116 328,226 C320,196 304,176 284,166 L268,186 L248,162 C232,182 212,190 192,184 L198,162 C178,182 152,190 128,184 L134,166 C108,176 86,196 72,226 Z`;
-            return (
+            const twoBlock = stickerMode
+              ? `M72,226 C62,116 122,60 202,60 C284,60 338,116 328,226 C318,198 302,180 282,172 C272,188 264,190 256,176 C242,190 222,196 202,188 C184,194 162,196 142,186 C136,178 134,172 130,168 C108,178 86,198 72,226 Z`
+              : `M72,226 C62,116 122,60 202,60 C284,60 338,116 328,226 C320,196 304,176 284,166 L268,186 L248,162 C232,182 212,190 192,184 L198,162 C178,182 152,190 128,184 L134,166 C108,176 86,196 72,226 Z`;
+            const shortSides = 'M74,212 C72,232 76,248 84,254 C88,242 90,230 94,220 Z M326,212 C328,232 324,248 316,254 C312,242 310,230 306,220 Z';
+            return stickerMode ? (
+              renderSeamlessPaths([shortSides, twoBlock], 114)
+            ) : (
               <g>
                 {bangShadow(twoBlock)}
                 <path d={twoBlock} fill={`url(#${gradId})`} stroke={out} strokeWidth={sw} strokeLinejoin="round" />
